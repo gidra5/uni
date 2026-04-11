@@ -78,6 +78,7 @@ export const handleEffects = async (
   };
 
   const handlerValue = recordGet(handlers, value.effect);
+  context.effectTrace?.recordHandled(value.effect);
   if (!isHandler(handlerValue)) return await callback(cs, handlerValue);
 
   return await handlerValue.handler(cs, [callback, value.value]);

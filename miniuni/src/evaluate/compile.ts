@@ -60,6 +60,8 @@ import { listPrototype } from '../std/list.js';
 import { stringPrototype } from '../std/string.js';
 import { CreateTaskEffect } from '../std/concurrency.js';
 import { createOk, isResult } from '../std/result.js';
+import { inferEffects } from '../analysis/effects.js';
+import { resolveSymbols } from '../analysis/symbols.js';
 import {
   type CompileContext,
   type Compiler,
@@ -74,6 +76,27 @@ import {
   MaskEffect,
   replaceEffectContext,
 } from './eval.js';
+
+const traceCompiled = (ast: Tree, executable: Executable): Executable => {
+  return async (evalContext) => {
+    const trace = evalContext.effectTrace;
+    if (!trace) return await executable(evalContext);
+
+    trace.enterNode(ast.id);
+    try {
+      const result = await executable(evalContext);
+      trace.recordNodeResult(ast.id, result);
+      return result;
+    } finally {
+      trace.leaveNode(ast.id);
+    }
+  };
+};
+
+const runEffectInferenceStage = (ast: Tree) => {
+  const symbols = resolveSymbols(ast);
+  return inferEffects(ast, symbols);
+};
 
 // TODO: encode lowered AST stage in types, then remove runtime guard.
 const loweredBeforeCompilationNodeTypes = new Set<string>([
@@ -502,6 +525,9 @@ const lazyOperators = {
         if (!Array.isArray(without)) without = [without];
 
         const result = await compiledBlock(context);
+        if (isEffect(result) && without.includes(result.effect)) {
+          context.effectTrace?.recordBlocked(result.effect);
+        }
         assert(
           !isEffect(result) || !without.includes(result.effect),
           `effects from ${without.map((x) => String(x))} were disallowed`
@@ -1269,86 +1295,75 @@ export const compileStatement: Compiler = (ast, context) => {
   if (ast.type in lazyOperators) {
     const opCompiler = lazyOperators[ast.type as keyof typeof lazyOperators];
     const compiled = opCompiler(ast, context);
-    return async (context) => {
+    return traceCompiled(ast, async (context) => {
       const value = await compiled(context);
       if (value instanceof Error) throw value;
       return value;
-    };
+    });
   }
 
   if (ast.type in operators) {
-    const children = ast.children.slice();
-    const first = children.pop()!;
+    assert(ast.children.length > 0, 'expected operator to have children');
+    const compiledChildren = ast.children.map((child) => compileExpr(child, context));
+    const operator = operators[ast.type as keyof typeof operators] as (
+      left: EvalValue,
+      right?: EvalValue
+    ) => EvalValue | Promise<EvalValue>;
 
-    const firstCompiled = compileExpr(first, context);
+    const foldChildren = async (
+      evalContext: EvalContext,
+      compiled: Executable[],
+      acc: EvalValue | null = null
+    ): Promise<EvalValue> => {
+      assert(compiled.length > 0, 'expected operator to have children');
 
-    if (children.length === 0) {
-      return async (context) =>
-        await flatMapEffect(
-          await firstCompiled(context),
-          context,
-          async (firstValue) => operators[ast.type](firstValue)
-        );
-    }
-
-    if (children.length === 1) {
-      const second = children.pop()!;
-      const secondCompiled = compileExpr(second, context);
-      return async (context) =>
-        await flatMapEffect(
-          await firstCompiled(context),
-          context,
-          async (firstValue, context) => {
-            return await flatMapEffect(
-              await secondCompiled(context),
-              context,
-              async (secondValue) =>
-                operators[ast.type](secondValue, firstValue)
-            );
+      const [head, ...tail] = compiled;
+      return await flatMapEffect(
+        await head(evalContext),
+        evalContext,
+        async (value, nextContext) => {
+          if (acc === null) {
+            if (tail.length === 0) return await operator(value);
+            return await foldChildren(nextContext, tail, value);
           }
-        );
-    }
 
-    const restAst = node(ast.type, { children });
-    const restCompiled = compileExpr(restAst, context);
-    return async (context) =>
-      await flatMapEffect(
-        await firstCompiled(context),
-        context,
-        async (firstValue, context) => {
-          const restValue = await restCompiled(context);
-          return await flatMapEffect(restValue, context, async (restValue) =>
-            operators[ast.type](restValue, firstValue)
-          );
+          const nextAcc = await operator(acc, value);
+          if (tail.length === 0) return nextAcc;
+          return await foldChildren(nextContext, tail, nextAcc);
         }
       );
+    };
+
+    return traceCompiled(ast, async (context) =>
+      await foldChildren(context, compiledChildren)
+    );
   }
 
   switch (ast.type) {
     case NodeType.ATOM: {
       const atomValue = atom(ast.data.name);
-      return async () => atomValue;
+      return traceCompiled(ast, async () => atomValue);
     }
 
     case NodeType.NAME: {
       const name = ast.data.value;
-      if (name === 'true') return async () => true;
-      if (name === 'false') return async () => false;
+      if (name === 'true') return traceCompiled(ast, async () => true);
+      if (name === 'false') return traceCompiled(ast, async () => false);
       const error = SystemError.undeclaredName(
         name,
         getPosition(ast)
       ).withFileId(context.fileId);
       const nameAtom = atom(name);
-      return async (evalContext) => {
+      return traceCompiled(ast, async (evalContext) => {
         assert(evalContext.env.has(nameAtom), error);
         return evalContext.env.get(nameAtom);
-      };
+      });
     }
     case NodeType.NUMBER:
     case NodeType.STRING:
-      return async () => ast.data.value;
+      return traceCompiled(ast, async () => ast.data.value);
     case NodeType.PLACEHOLDER:
-      return async () => null;
+      return traceCompiled(ast, async () => null);
     case NodeType.IMPLICIT_PLACEHOLDER:
       unreachable(
         SystemError.invalidPlaceholderExpression(getPosition(ast)).withFileId(
@@ -1366,7 +1381,7 @@ export const compileStatement: Compiler = (ast, context) => {
       );
     }
     default:
-      return async () => null;
+      return traceCompiled(ast, async () => null);
   }
 };;
 
@@ -1397,53 +1412,39 @@ export const compileExpr: Compiler = (ast, context) => {
 
 export const compileScript: Compiler = (ast, context) => {
   assert(ast.type === NodeType.SCRIPT, 'expected script');
-  const compiled = compileStatement(sequence(ast.children), context);
-  // const getNodeSpan = (node: Tree): Position => {
-  //   return mergePositions(getPosition(node), ...node.children.map(getNodeSpan));
-  // };
-  // const getSeparator = (left: Tree, right: Tree) => {
-  //   const source = getFileSource(context.file);
-  //   if (source === null) return null;
-  //   const leftSpan = getNodeSpan(left);
-  //   const rightSpan = getNodeSpan(right);
-  //   return source.slice(leftSpan.end, rightSpan.start);
-  // };
-  // const compileScriptStatements = (children: Tree[]): Executable => {
-  //   if (children.length === 0) return async () => null;
+  runEffectInferenceStage(ast);
+  const compileScriptStatements = (children: Tree[]): Executable => {
+    if (children.length === 0) return async () => null;
 
-  //   const [head, ...rest] = children;
-  //   const compiledHead = compileStatement(head, context);
-  //   if (rest.length === 0) return compiledHead;
+    const [head, ...rest] = children;
+    const compiledHead = compileStatement(head, context);
+    if (rest.length === 0) return compiledHead;
 
-  //   const next = rest[0]!;
-  //   const separator = getSeparator(head, next);
-  //   const newlineCount = separator?.match(/\n/g)?.length ?? 0;
-  //   if (
-  //     head.type === NodeType.ASYNC &&
-  //     separator !== null &&
-  //     !separator.includes(';') &&
-  //     newlineCount === 1
-  //   ) {
-  //     return compiledHead;
-  //   }
-
-  //   const compiledRest = compileScriptStatements(rest);
-  //   return async (evalContext) => {
-  //     const value = await compiledHead(evalContext);
-  //     return await flatMapEffect(value, evalContext, async (_, evalContext) => {
-  //       return await compiledRest(evalContext);
-  //     });
-  //   };
-  // };
-  // const compiled = compileScriptStatements(ast.children);
+    const compiledRest = compileScriptStatements(rest);
+    return async (evalContext) => {
+      const value = await compiledHead(evalContext);
+      return await flatMapEffect(value, evalContext, async (_, evalContext) => {
+        return await compiledRest(evalContext);
+      });
+    };
+  };
+  const compiled = compileScriptStatements(ast.children);
   return async (evalContext) => {
-    return handleEffects(
-      preludeHandlers,
-      await compiled(evalContext),
-      getPosition(ast),
-      evalContext,
-      context
-    );
+    const trace = evalContext.effectTrace;
+    if (trace) trace.enterNode(ast.id);
+    try {
+      const result = await handleEffects(
+        preludeHandlers,
+        await compiled(evalContext),
+        getPosition(ast),
+        evalContext,
+        context
+      );
+      if (trace) trace.recordNodeResult(ast.id, result);
+      return result;
+    } finally {
+      if (trace) trace.leaveNode(ast.id);
+    }
   };
 };
 
@@ -1452,6 +1453,7 @@ export const compileModule = (
   context: CompileContext
 ): ((context: EvalContext) => Promise<EvalRecord>) => {
   assert(ast.type === NodeType.MODULE, 'expected module');
+  runEffectInferenceStage(ast);
   const compiledBindExport = bindExport(context);
   const compileModuleStatement = (ast: Tree) => compileStatement(ast, context);
   const defaultExportError = (position: Position) =>

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "propertyPath": [
+        "effect pipeline alpha-renaming",
+        "effect inference stays stable under local alpha-renaming"
+      ],
+      "cases": [
+        {
+          "seed": 1564897581,
+          "path": "0:0:0:0:0"
+        }
+      ]
+    },
+    {
+      "propertyPath": [
+        "symbol resolution properties",
+        "closed fragments have no unresolved references"
+      ],
+      "cases": [
+        {
+          "seed": 189884752,
+          "path": "0:3:5:9:8:9:8:8:8:8:8:8:8:8:8:8:8:9:8:8:8:8:8:8:8:8:8:8:8:8:17:12:20:12:12:12:26:28:37:29:44:36:34:29:8:8:40:32:42"
+        }
+      ]
+    }
+  ]
+}

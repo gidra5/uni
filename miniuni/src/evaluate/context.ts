@@ -1,9 +1,11 @@
 import { type Tree } from '../ast.js';
 import { Environment } from '../environment.js';
 import { type EvalValue } from '../values.js';
+import { type RuntimeEffectTrace } from '../analysis/runtimeEffects.js';
 
 export type EvalContext = {
   env: Environment;
+  effectTrace?: RuntimeEffectTrace;
 };
 
 export type CompileContext = {

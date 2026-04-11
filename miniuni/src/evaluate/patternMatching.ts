@@ -35,6 +35,11 @@ type PatternTestFlags = {
   export: boolean; // bound names should be marked as exported
   strict: boolean; // strict matching, do not report match if value is null
 };
+type BindingKind = keyof PatternTestEnvs;
+type PatternBinding = {
+  kind: BindingKind;
+  value: EvalValue;
+};
 
 const mergePatternTestEnvs = (
   a: PatternTestEnvs,
@@ -70,6 +75,109 @@ const updatePatternTestEnv = (
   return envs;
 };
 
+const createPatternTestEnvs = (): PatternTestEnvs => ({
+  env: new Map(),
+  readonly: new Map(),
+  exports: new Map(),
+});
+
+const bindingKinds: BindingKind[] = ['env', 'readonly', 'exports'];
+
+const getPatternBinding = (
+  envs: PatternTestEnvs,
+  key: symbol | EvalValue[]
+): PatternBinding | null => {
+  for (const kind of bindingKinds) {
+    if (envs[kind].has(key)) {
+      return { kind, value: envs[kind].get(key)! };
+    }
+  }
+  return null;
+};
+
+const setPatternBinding = (
+  envs: PatternTestEnvs,
+  kind: BindingKind,
+  key: symbol | EvalValue[],
+  value: EvalValue
+) => {
+  envs[kind].set(key, value);
+};
+
+const flagsToBindingKind = (flags: PatternTestFlags): BindingKind => {
+  if (flags.mutable) return 'env';
+  if (flags.export) return 'exports';
+  return 'readonly';
+};
+
+const addPositiveBinding = (
+  envs: PatternTestEnvs,
+  notEnvs: PatternTestEnvs,
+  kind: BindingKind,
+  key: symbol | EvalValue[],
+  value: EvalValue
+): boolean => {
+  const negative = getPatternBinding(notEnvs, key);
+  if (negative && negative.value === value) return false;
+
+  const current = getPatternBinding(envs, key);
+  if (!current) {
+    setPatternBinding(envs, kind, key, value);
+    return true;
+  }
+
+  return current.value === value;
+};
+
+const addNegativeBinding = (
+  envs: PatternTestEnvs,
+  notEnvs: PatternTestEnvs,
+  kind: BindingKind,
+  key: symbol | EvalValue[],
+  value: EvalValue
+): boolean => {
+  const positive = getPatternBinding(envs, key);
+  if (positive && positive.value === value) return false;
+
+  const current = getPatternBinding(notEnvs, key);
+  if (!current) {
+    setPatternBinding(notEnvs, kind, key, value);
+    return true;
+  }
+
+  return current.value === value;
+};
+
+const patternBindings = (
+  envs: PatternTestEnvs
+): [BindingKind, symbol | EvalValue[], EvalValue][] => {
+  const result: [BindingKind, symbol | EvalValue[], EvalValue][] = [];
+  for (const kind of bindingKinds) {
+    for (const [key, value] of envs[kind].entries()) {
+      result.push([kind, key, value]);
+    }
+  }
+  return result;
+};
+
+const clonePatternTestEnvs = (envs: PatternTestEnvs): PatternTestEnvs => {
+  return mergePatternTestEnvs(envs, createPatternTestEnvs());
+};
+
+const resolvePatternTestResult = (
+  result: PatternTestResult
+): PatternTestResult => {
+  if (!result.matched) return result;
+
+  for (const [_kind, key, value] of patternBindings(result.notEnvs)) {
+    const positive = getPatternBinding(result.envs, key);
+    if (!positive) return { ...result, matched: false };
+    if (positive.value === value) return { ...result, matched: false };
+  }
+
+  return result;
+};
+
 export const compilePattern = (
   patternAst: Tree,
   context: CompileContext,
@@ -79,18 +187,12 @@ export const compilePattern = (
   return (
     value: EvalValue,
     evalContext: Readonly<EvalContext>,
-    envs: PatternTestEnvs = {
-      env: new Map(),
-      readonly: new Map(),
-      exports: new Map(),
-    },
-    notEnvs: PatternTestEnvs = {
-      env: new Map(),
-      readonly: new Map(),
-      exports: new Map(),
-    }
+    envs: PatternTestEnvs = createPatternTestEnvs(),
+    notEnvs: PatternTestEnvs = createPatternTestEnvs()
   ) => {
-    return compiled(value, evalContext, envs, notEnvs);
+    return compiled(value, evalContext, envs, notEnvs).then(
+      resolvePatternTestResult
+    );
   };
 };
 
@@ -183,19 +285,38 @@ const _compilePattern = (
   }
 
   if (patternAst.type === NodeType.NOT) {
-    const compiled = _compilePattern(patternAst.children[0], context, flags);
+    const innerPattern = patternAst.children[0];
+    const compiled = _compilePattern(innerPattern, context, flags);
+
     return async (
       value: EvalValue,
       context: Readonly<EvalContext>,
       envs: PatternTestEnvs,
       notEnvs: PatternTestEnvs
     ) => {
-      const result = await compiled(value, context, envs, notEnvs);
-      return {
-        matched: !result.matched,
-        envs: mergePatternTestEnvs(result.envs, notEnvs),
-        notEnvs: mergePatternTestEnvs(result.notEnvs, envs),
-      };
+      const innerEnvs = clonePatternTestEnvs(envs);
+      const innerNotEnvs = clonePatternTestEnvs(notEnvs);
+      const result = resolvePatternTestResult(
+        await compiled(value, context, innerEnvs, innerNotEnvs)
+      );
+
+      if (result.matched) {
+        for (const [kind, key, binding] of patternBindings(result.envs)) {
+          if (!addNegativeBinding(envs, notEnvs, kind, key, binding)) {
+            return { matched: false, envs, notEnvs };
+          }
+        }
+        return { matched: true, envs, notEnvs };
+      }
+
+      for (const [kind, key, binding] of patternBindings(result.notEnvs)) {
+        const outerBinding = getPatternBinding(notEnvs, key);
+        if (outerBinding && outerBinding.value === binding) continue;
+        if (!addPositiveBinding(envs, notEnvs, kind, key, binding)) {
+          return { matched: false, envs, notEnvs };
+        }
+      }
+      return { matched: true, envs, notEnvs };
     };
   }
 
@@ -204,11 +325,15 @@ const _compilePattern = (
     const compiledPattern = _compilePattern(pattern, context, flags);
     const compiledExpr = compileExpr(patternAst.children[1], context);
     return async (value, context, envs, notEnvs) => {
-      const result = await compiledPattern(value, context, envs, notEnvs);
+      const result = resolvePatternTestResult(
+        await compiledPattern(value, context, envs, notEnvs)
+      );
       if (!result.matched) {
-        const bound = bindContext(envs, context);
+        const bound = bindContext(result.envs, context);
         const _value = await compiledExpr(bound);
-        const _result = await compiledPattern(_value, context, envs, notEnvs);
+        const _result = resolvePatternTestResult(
+          await compiledPattern(_value, context, envs, notEnvs)
+        );
         return _result;
       }
       return result;
@@ -235,27 +360,20 @@ const _compilePattern = (
 
   if (patternAst.type === NodeType.NAME) {
     const name = atom(patternAst.data.value);
+    const kind = flagsToBindingKind(flags);
 
     if (flags.strict) {
       return async (value, _context, envs, notEnvs) => {
         if (value === null) return { matched: false, envs, notEnvs };
-        if (value !== null) {
-          if (envs.readonly.has(name)) {
-            const _value = envs.readonly.get(name);
-            return { matched: _value === value, envs, notEnvs };
-          } else if (envs.env.has(name)) {
-            const _value = envs.env.get(name);
-            return { matched: _value === value, envs, notEnvs };
-          } else {
-            updatePatternTestEnv(envs, flags, name, value);
-          }
-        }
+        const matched = addPositiveBinding(envs, notEnvs, kind, name, value);
+        if (!matched) return { matched: false, envs, notEnvs };
         return { matched: true, envs, notEnvs };
       };
     }
     return async (value, _context, envs, notEnvs) => {
       if (value !== null) {
-        updatePatternTestEnv(envs, flags, name, value);
+        const matched = addPositiveBinding(envs, notEnvs, kind, name, value);
+        if (!matched) return { matched: false, envs, notEnvs };
       }
       return { matched: true, envs, notEnvs };
     };
@@ -268,13 +386,31 @@ const _compilePattern = (
       return async (value, context, envs, notEnvs) => {
         const name = await compiledExpr(bindContext(envs, context));
         if (value === null) return { matched: false, envs, notEnvs };
-        if (value !== null) updatePatternTestEnv(envs, flags, [name], value);
+        if (value !== null) {
+          const matched = addPositiveBinding(
+            envs,
+            notEnvs,
+            flagsToBindingKind(flags),
+            [name],
+            value
+          );
+          if (!matched) return { matched: false, envs, notEnvs };
+        }
         return { matched: true, envs, notEnvs };
       };
     }
     return async (value, context, envs, notEnvs) => {
       const name = await compiledExpr(bindContext(envs, context));
-      if (value !== null) updatePatternTestEnv(envs, flags, [name], value);
+      if (value !== null) {
+        const matched = addPositiveBinding(
+          envs,
+          notEnvs,
+          flagsToBindingKind(flags),
+          [name],
+          value
+        );
+        if (!matched) return { matched: false, envs, notEnvs };
+      }
       return { matched: true, envs, notEnvs };
     };
   }
@@ -296,10 +432,24 @@ const _compilePattern = (
       if (Array.isArray(list)) {
         assert(Number.isInteger(index), invalidIndexError);
         assert(typeof index === 'number');
-        updatePatternTestEnv(envs, flags, [list, index], value);
+        const matched = addPositiveBinding(
+          envs,
+          notEnvs,
+          flagsToBindingKind(flags),
+          [list, index],
+          value
+        );
+        if (!matched) return { matched: false, envs, notEnvs };
         return { matched: true, envs, notEnvs };
       } else if (isRecord(list)) {
-        updatePatternTestEnv(envs, flags, [list, index], value);
+        const matched = addPositiveBinding(
+          envs,
+          notEnvs,
+          flagsToBindingKind(flags),
+          [list, index],
+          value
+        );
+        if (!matched) return { matched: false, envs, notEnvs };
         return { matched: true, envs, notEnvs };
       }
 
@@ -329,7 +479,8 @@ const _compilePattern = (
         for (const pattern of compiledPatterns) {
           const v = value[consumed++] ?? null;
           const result = await pattern(v, context, envs, notEnvs);
-          envs = mergePatternTestEnvs(envs, result.envs);
+          envs = result.envs;
+          notEnvs = result.notEnvs;
           if (!result.matched) return { matched: false, envs, notEnvs };
         }
 
@@ -366,19 +517,22 @@ const _compilePattern = (
       for (const pattern of preSpreadPatterns) {
         const v = value[consumed++] ?? null;
         const result = await pattern(v, context, envs, notEnvs);
-        envs = mergePatternTestEnvs(envs, result.envs);
+        envs = result.envs;
+        notEnvs = result.notEnvs;
         if (!result.matched) return { matched: false, envs, notEnvs };
       }
 
       consumed = spreadRange[1];
       const rest = value.slice(spreadRange[0], spreadRange[1]);
       const result = await spreadPattern(rest, context, envs, notEnvs);
-      envs = mergePatternTestEnvs(envs, result.envs);
+      envs = result.envs;
+      notEnvs = result.notEnvs;
 
       for (const pattern of postSpreadPatterns) {
         const v = value[consumed++] ?? null;
         const result = await pattern(v, context, envs, notEnvs);
-        envs = mergePatternTestEnvs(envs, result.envs);
+        envs = result.envs;
+        notEnvs = result.notEnvs;
         if (!result.matched) return { matched: false, envs, notEnvs };
       }
 
@@ -390,8 +544,9 @@ const _compilePattern = (
     const patterns = patternAst.children;
     type CompiledNamePattern = (
       value: EvalRecord,
-      envs: PatternTestEnvs
-    ) => [boolean, symbol, PatternTestEnvs];
+      envs: PatternTestEnvs,
+      notEnvs: PatternTestEnvs
+    ) => [boolean, symbol, PatternTestEnvs, PatternTestEnvs];
     type CompiledLabelPattern = (
       value: EvalValue,
       context: Readonly<EvalContext>,
@@ -401,28 +556,46 @@ const _compilePattern = (
     type CompiledAssignPattern = (
       value: EvalRecord,
       context: Readonly<EvalContext>,
-      envs: PatternTestEnvs
-    ) => Promise<[boolean, symbol, PatternTestEnvs]>;
+      envs: PatternTestEnvs,
+      notEnvs: PatternTestEnvs
+    ) => Promise<[boolean, symbol, PatternTestEnvs, PatternTestEnvs]>;
 
     const namePatterns = patterns
       .filter((x) => x.type === NodeType.NAME)
       .map((pattern): CompiledNamePattern => {
         const name = atom(pattern.data.value);
         if (flags.strict) {
-          return (value, envs) => {
+          return (value, envs, notEnvs) => {
             const _value = recordGet(value, name);
-            if (_value !== null)
-              updatePatternTestEnv(envs, flags, name, _value);
-            if (_value === null && flags.strict) return [false, name, envs];
-            return [true, name, envs];
+            if (_value !== null) {
+              const matched = addPositiveBinding(
+                envs,
+                notEnvs,
+                flagsToBindingKind(flags),
+                name,
+                _value
+              );
+              if (!matched) return [false, name, envs, notEnvs];
+            }
+            if (_value === null && flags.strict)
+              return [false, name, envs, notEnvs];
+            return [true, name, envs, notEnvs];
           };
         } else {
-          return (value, envs) => {
+          return (value, envs, notEnvs) => {
             const _value = recordGet(value, name);
-            if (_value !== null)
-              updatePatternTestEnv(envs, flags, name, _value);
+            if (_value !== null) {
+              const matched = addPositiveBinding(
+                envs,
+                notEnvs,
+                flagsToBindingKind(flags),
+                name,
+                _value
+              );
+              if (!matched) return [false, name, envs, notEnvs];
+            }
 
-            return [true, name, envs];
+            return [true, name, envs, notEnvs];
           };
         }
       });
@@ -451,7 +624,8 @@ const _compilePattern = (
               envs,
               notEnvs
             );
-            envs = mergePatternTestEnvs(envs, result.envs);
+            envs = result.envs;
+            notEnvs = result.notEnvs;
             return [result.matched, name, envs, notEnvs];
           };
         }
@@ -462,7 +636,8 @@ const _compilePattern = (
           if (name === null) return [false, name, envs, notEnvs];
           const _value = recordGet(value, name);
           const result = await compiledPattern(_value, context, envs, notEnvs);
-          envs = mergePatternTestEnvs(envs, result.envs);
+          envs = result.envs;
+          notEnvs = result.notEnvs;
           return [result.matched, name, envs, notEnvs];
         };
       });
@@ -475,26 +650,43 @@ const _compilePattern = (
         const compiledExpr = compileExpr(pattern.children[1], context);
 
         if (flags.strict) {
-          return async (value, context, envs) => {
+          return async (value, context, envs, notEnvs) => {
             const _value =
               recordGet(value, name) ??
               (await compiledExpr(bindContext(envs, context)));
 
-            if (_value === null) return [false, name, envs];
-            if (_value !== null)
-              updatePatternTestEnv(envs, flags, name, _value);
+            if (_value === null) return [false, name, envs, notEnvs];
+            if (_value !== null) {
+              const matched = addPositiveBinding(
+                envs,
+                notEnvs,
+                flagsToBindingKind(flags),
+                name,
+                _value
+              );
+              if (!matched) return [false, name, envs, notEnvs];
+            }
 
-            return [true, name, envs];
+            return [true, name, envs, notEnvs];
           };
         }
 
-        return async (value, context, envs) => {
+        return async (value, context, envs, notEnvs) => {
           const _value =
             recordGet(value, name) ??
             (await compiledExpr(bindContext(envs, context)));
-          if (_value !== null) updatePatternTestEnv(envs, flags, name, _value);
+          if (_value !== null) {
+            const matched = addPositiveBinding(
+              envs,
+              notEnvs,
+              flagsToBindingKind(flags),
+              name,
+              _value
+            );
+            if (!matched) return [false, name, envs, notEnvs];
+          }
 
-          return [true, name, envs];
+          return [true, name, envs, notEnvs];
         };
       });
     const spreadPattern = patterns.find((x) => x.type === NodeType.SPREAD);
@@ -524,8 +716,9 @@ const _compilePattern = (
       const consumedNames: EvalValue[] = [];
 
       for (const pattern of namePatterns) {
-        const [matched, name, _envs] = pattern(value, envs);
+        const [matched, name, _envs, _notEnvs] = pattern(value, envs, notEnvs);
         envs = _envs;
+        notEnvs = _notEnvs;
         if (!matched) return [{ matched, envs, notEnvs }, consumedNames];
         consumedNames.push(name);
       }
@@ -540,8 +733,14 @@ const _compilePattern = (
       }
 
       for (const pattern of assignPatterns) {
-        const [matched, name, _envs] = await pattern(value, context, envs);
+        const [matched, name, _envs, _notEnvs] = await pattern(
+          value,
+          context,
+          envs,
+          notEnvs
+        );
         envs = _envs;
+        notEnvs = _notEnvs;
         if (!matched) return [{ matched, envs, notEnvs }, consumedNames];
         consumedNames.push(name);
       }
@@ -575,7 +774,8 @@ const _compilePattern = (
           envs,
           notEnvs
         );
-        envs = mergePatternTestEnvs(envs, result.envs);
+        envs = result.envs;
+        notEnvs = result.notEnvs;
         if (!result.matched) return { matched: false, envs, notEnvs };
 
         return { matched: true, envs, notEnvs };

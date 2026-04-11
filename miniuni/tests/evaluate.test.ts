@@ -438,6 +438,14 @@ describe('scope', () => {
     const result = await evaluate(input);
     expect(result).toEqual(1);
   });
+
+  it('generic operators evaluate children in source order', async () => {
+    const input = `
+      (x := 1) + x
+    `;
+    const result = await evaluate(input);
+    expect(result).toEqual(2);
+  });
 });
 
 describe('comments', () => {
@@ -784,6 +792,28 @@ describe('expressions', () => {
       expect(result).toEqual(true);
     });
 
+    it('with not-reuse pattern', async () => {
+      expect(await evaluate(`(1, 2) is (not a, a)`)).toBe(true);
+      expect(await evaluate(`(1, 1) is (not a, a)`)).toBe(false);
+    });
+
+    it('with not-reuse pattern on rhs', async () => {
+      expect(await evaluate(`(1, 2) is (a, not a)`)).toBe(true);
+      expect(await evaluate(`(1, 1) is (a, not a)`)).toBe(false);
+    });
+
+    it('with repeated not-reuse pattern', async () => {
+      expect(await evaluate(`(1, 1, 2) is (not a, not a, a)`)).toBe(true);
+      expect(await evaluate(`(1, 2, 3) is (not a, not a, a)`)).toBe(false);
+      expect(await evaluate(`(1, 1, 1) is (not a, not a, a)`)).toBe(false);
+    });
+
+    it('with compound not-reuse pattern', async () => {
+      expect(await evaluate(`((1, 1), 2) is (not (a, a), a)`)).toBe(true);
+      expect(await evaluate(`((1, 1), 1) is (not (a, a), a)`)).toBe(false);
+      expect(await evaluate(`((1, 2), 1) is (not (a, a), a)`)).toBe(true);
+    });
+
     it('is binding visible in scope where it is true', async () => {
       const input = `(2, 1) is (a, b) and a == b + 1`;
       const result = await evaluate(input);
@@ -864,6 +894,24 @@ describe('expressions', () => {
       const input = `if 1 is not a do 0 else a + 1`;
       const result = await evaluate(input);
       expect(result).toBe(2);
+    });
+
+    it('if is with not-reuse pattern binds second value', async () => {
+      const input = `if (1, 2) is (not a, a) do a else 0`;
+      const result = await evaluate(input);
+      expect(result).toBe(2);
+    });
+
+    it('if is with not-reuse pattern false branch sees reused value', async () => {
+      const input = `if (1, 1) is (not a, a) do 0 else a + 1`;
+      const result = await evaluate(input);
+      expect(result).toBe(2);
+    });
+
+    it('if is with not-reuse pattern on rhs binds first value', async () => {
+      const input = `if (1, 2) is (a, not a) do a else 0`;
+      const result = await evaluate(input);
+      expect(result).toBe(1);
     });
 
     it('if-then', async () => {

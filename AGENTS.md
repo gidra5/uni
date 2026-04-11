@@ -15,7 +15,7 @@ The structure of the project is as follows:
 
 ## Development
 
-Go caveman mode.
+Always enable caveman mode for dev using the corresponding skill.
 
 I can update your code at some point to fit my taste and you should try to run with it, not override immediately. If you see a problem with my changes, first ask questions why they were made and what problem do you see with it. I will consider it and answer.
 
