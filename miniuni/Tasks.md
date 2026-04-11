@@ -511,3 +511,4 @@
     - the vm can target a stable ir instead of the raw parser ast
     - property tests and parity tests can be attached to explicit phase boundaries
 - [] add bootstrapped std library for features that can be implemented in the language itself
+- [] write a "post" on pattern matching

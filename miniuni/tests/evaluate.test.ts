@@ -31,6 +31,8 @@ import {
 import { IOEffect, ThrowEffect } from '../src/std/prelude.ts';
 import { sequence } from '../src/ast.ts';
 import { isResult } from '../src/std/result.ts';
+import { validate } from '../src/validate.ts';
+import { lower } from '../src/evaluate/lower.ts';
 
 const ROOT_DIR = '/evaluate_tests';
 const evaluate = async (
@@ -43,10 +45,16 @@ const evaluate = async (
   const context = newContext();
   const tokens = parseTokens(input);
   const ast = parseScript(tokens);
+  const [errors, validated] = validate(ast, fileId);
+  assert(errors.length === 0, errors[0] ?? 'expected valid script');
+  const lowered = lower(validated);
   if (env) context.env = new Environment({ parent: context.env, ...env });
 
   if (env?.handlers) {
-    const compiled = compileStatement(sequence(ast.children), compileContext);
+    const compiled = compileStatement(
+      sequence(lowered.children),
+      compileContext
+    );
     const result = await compiled(context);
     return await handleEffects(
       env.handlers,
@@ -57,7 +65,7 @@ const evaluate = async (
     );
   }
 
-  const compiled = compileScript(ast, compileContext);
+  const compiled = compileScript(lowered, compileContext);
   const result = await compiled(context);
   return result;
 };

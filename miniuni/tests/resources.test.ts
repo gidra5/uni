@@ -13,6 +13,7 @@ import { Injectable, register } from '../src/injector.ts';
 import { parseScript } from '../src/parser.ts';
 import { Position } from '../src/position.ts';
 import { parseTokens } from '../src/tokens.ts';
+import { validate } from '../src/validate.ts';
 import {
   awaitTask,
   cancelTask,
@@ -30,6 +31,8 @@ import {
   type CallSite,
   type EvalValue,
 } from '../src/values.ts';
+import { assert } from '../src/utils.ts';
+import { lower } from '../src/evaluate/lower.ts';
 
 const ROOT_DIR = '/runtime_resource_tests';
 
@@ -39,7 +42,9 @@ const evaluate = async (input: string): Promise<EvalValue> => {
   const compileContext = newCompileContext(fileId, file);
   const tokens = parseTokens(input);
   const ast = parseScript(tokens);
-  const compiled = compileScript(ast, compileContext);
+  const [errors, validated] = validate(ast, fileId);
+  assert(errors.length === 0, errors[0] ?? 'expected valid script');
+  const compiled = compileScript(lower(validated), compileContext);
   return await compiled(newContext());
 };
 

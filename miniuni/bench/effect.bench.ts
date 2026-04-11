@@ -11,6 +11,9 @@ import {
 import { parseTokens } from '../src/tokens.ts';
 import { parseScript } from '../src/parser.ts';
 import type { EvalValue } from '../src/values.ts';
+import { validate } from '../src/validate.ts';
+import { assert } from '../src/utils.ts';
+import { lower } from '../src/evaluate/lower.ts';
 
 const createDeepNestingProgram = (
   depth: number,
@@ -68,7 +71,12 @@ const compileBenchmarkProgram = (
   const compileContext = newCompileContext(fileId, file);
   const tokens = parseTokens(input);
   const ast = parseScript(tokens);
-  const compiled: Executable = compileScript(ast, compileContext);
+  const [errors, validated] = validate(ast, fileId);
+  assert(errors.length === 0, errors[0] ?? 'expected valid benchmark input');
+  const compiled: Executable = compileScript(
+    lower(validated),
+    compileContext
+  );
 
   return {
     name,

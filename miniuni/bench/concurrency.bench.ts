@@ -12,6 +12,8 @@ import {
 import { parseTokens } from '../src/tokens.ts';
 import { parseScript } from '../src/parser.ts';
 import type { EvalValue } from '../src/values.ts';
+import { validate } from '../src/validate.ts';
+import { lower } from '../src/evaluate/lower.ts';
 
 const ROOT_DIR = '/concurrency_benchmarks';
 
@@ -34,7 +36,9 @@ const compileBenchmarkProgram = (
   const compileContext = newCompileContext(fileId, file);
   const tokens = parseTokens(input);
   const ast = parseScript(tokens);
-  const compiled: Executable = compileScript(ast, compileContext);
+  const [errors, validated] = validate(ast, fileId);
+  assert.equal(errors.length, 0);
+  const compiled: Executable = compileScript(lower(validated), compileContext);
 
   return {
     name,

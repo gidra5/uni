@@ -50,7 +50,6 @@ const spread = (pattern: Tree, position = getPosition(pattern)) =>
 const ifAST = (condition: Tree, body: Tree, position = getPosition(body)) =>
   node(NodeType.IF, { children: [condition, body], position });
 
-// TODO: should walk the tree and lower the whole tree at once
 export const lower = (ast: Tree): Tree => {
   const lowerStep = (ast: Tree): Tree => {
     switch (ast.type) {
@@ -189,14 +188,17 @@ export const lower = (ast: Tree): Tree => {
     }
   };
 
-  // let step = lower(ast);
+  let current = ast;
 
-  // while (step !== ast) {
-  //   ast = step;
-  //   step = lowerStep(ast);
-  // }
-
-  // return { ...step, children: step.children.map(lower) };
-
-  return lowerStep(ast);
+  while (true) {
+    const loweredChildren = current.children.map(lower);
+    const loweredCurrent = loweredChildren.every(
+      (child, index) => child === current.children[index]
+    )
+      ? current
+      : { ...current, children: loweredChildren };
+    const loweredStep = lowerStep(loweredCurrent);
+    if (loweredStep === loweredCurrent) return loweredStep;
+    current = loweredStep;
+  }
 };

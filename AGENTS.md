@@ -15,9 +15,13 @@ The structure of the project is as follows:
 
 ## Development
 
+Go caveman mode.
+
 I can update your code at some point to fit my taste and you should try to run with it, not override immediately. If you see a problem with my changes, first ask questions why they were made and what problem do you see with it. I will consider it and answer.
 
 Try estimating the size of your implementation first. If the feature is complex and requires large changes across multiple files, generate a plan for the changes and allow me to review it before implementing it. I may update the plan according to my own taste. You should also review the plan before implementing it and look for missing details or ambiguities. Once the plan is ready to be implemented, it will be marked as "approved" at the end. 
+
+If the change is a refactor, you don't really need new tests, only to ensure existing tests still pass.
 
 If the node executable is not found or is too old, try using node v22 installed with nvm.
 

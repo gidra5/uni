@@ -74,7 +74,39 @@ import {
   MaskEffect,
   replaceEffectContext,
 } from './eval.js';
-import { lower } from './lower.js';
+
+// TODO: encode lowered AST stage in types, then remove runtime guard.
+const loweredBeforeCompilationNodeTypes = new Set<string>([
+  NodeType.AND,
+  NodeType.FOR,
+  NodeType.IF,
+  NodeType.LOOP,
+  NodeType.OR,
+  NodeType.PARALLEL,
+  NodeType.PIPE,
+  NodeType.WHILE,
+]);
+
+const assertLoweredBeforeCompilation = (
+  ast: Tree,
+  context: CompileContext
+) => {
+  let position: Position;
+  try {
+    position = getPosition(ast);
+  } catch {
+    position = { start: 0, end: 0 };
+  }
+
+  assert(
+    !loweredBeforeCompilationNodeTypes.has(ast.type),
+    SystemError.evaluationError(
+      `expected lowered AST before compilation, got ${ast.type}`,
+      [],
+      position
+    ).withFileId(context.fileId)
+  );
+};
 
 const incAssign = (position: Position, context: CompileContext) => {
   const invalidIndex = SystemError.invalidIndex(position).withFileId(
@@ -1232,11 +1264,7 @@ const tupleOperators = {
 >;
 
 export const compileStatement: Compiler = (ast, context) => {
-  // TODO: should be already lowered before compilation
-  const desugared = lower(ast);
-  if (desugared !== ast) {
-    return compileStatement(desugared, context);
-  }
+  assertLoweredBeforeCompilation(ast, context);
 
   if (ast.type in lazyOperators) {
     const opCompiler = lazyOperators[ast.type as keyof typeof lazyOperators];

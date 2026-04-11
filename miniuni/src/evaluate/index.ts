@@ -17,6 +17,7 @@ import {
   newCompileContext,
 } from './context.js';
 import { handleEffects } from './eval.js';
+import { lower } from './lower.js';
 
 export * from './context.js';
 export { compileExpr, compileScript, compileStatement } from './compile.js';
@@ -38,9 +39,8 @@ export const compileScriptString = (
     errors.forEach((e) => e.print());
     return async () => null;
   }
-  // const lowered = lower(validated);
-  // const compiled = compileScript(lowered, context);
-  const compiled = compileScript(validated, context);
+  const lowered = lower(validated);
+  const compiled = compileScript(lowered, context);
 
   return async (evalContext) => {
     return await compiled(evalContext).catch((e) => {
@@ -72,9 +72,8 @@ const compileModuleString = (
     return async () => createRecord();
   }
 
-  // const lowered = lower(validated);
-  // const compiled = compileModule(lowered, context);
-  const compiled = compileModule(validated, context);
+  const lowered = lower(validated);
+  const compiled = compileModule(lowered, context);
   return async (context) => {
     return await compiled(context).catch((e) => {
       if (e instanceof SystemError) e.print();

@@ -2,6 +2,8 @@ ml.code-workspace
 .vscode
 .obsidian
 .codex
+.agents
+.serena
 test-results
 coverage
 node_modules
