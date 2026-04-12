@@ -114,6 +114,16 @@ export const validate = (
         );
         ast.children[1] = implicitPlaceholder(getPosition(rhs));
         errored = true;
+      } else if (ast.type === NodeType.ADD && rhs?.type === NodeType.PLUS) {
+        errors.push(
+          SystemError.prefixOperatorInRhsPosition(
+            '+',
+            NodeType.PLUS,
+            getPosition(rhs)
+          ).withFileId(fileId)
+        );
+        ast.children[1] = implicitPlaceholder(getPosition(rhs));
+        errored = true;
       }
     }
   }

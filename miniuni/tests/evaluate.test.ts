@@ -130,8 +130,8 @@ describe('advent of code 2023 day 1 single', () => {
     });
     const input = `
         mut lines := document.split("\\n")
-        lines = map lines fn line do line.replace "\\\\s+" ""
-        filter lines fn line -> line != ""
+        lines = map lines line -> line.replace "\\\\s+" ""
+        filter lines line -> line != ""
       `;
     const result = await evaluate(input, { mutable });
     expect(result).toEqual([
@@ -164,7 +164,7 @@ describe('advent of code 2023 day 1 single', () => {
           while line != "" {
             if line.char_at(0).match("\\\\d") {
               digit := number (line.char_at(0))
-              if !(0 in digits) do digits[0] = digit
+              if !(0 in digits): digits[0] = digit
               digits[1] = digit
             }
             line = line.slice(1,)
@@ -192,7 +192,7 @@ describe('advent of code 2023 day 1 single', () => {
         import "std/math" as { floor }
   
         reduce := fn list, reducer, merge, initial {
-          if list.length == 0 do return initial
+          if list.length == 0: return initial
 
           midpoint := floor(list.length / 2)
           item := list[midpoint]
@@ -216,7 +216,7 @@ describe('advent of code 2023 day 1 single', () => {
         first := ()
         item := 1
         acc := ()
-        if predicate do (...first, item) else acc
+        if predicate: (...first, item) else acc
       `;
     const result = await evaluate(input);
     expect(result).toStrictEqual([1]);
@@ -359,7 +359,7 @@ describe('scope', () => {
   it('fn concurrent', async () => {
     const input = `
         import "std/concurrency" as { all }
-        x := fn (a, b) do a + b
+        x := (a, b) -> a + b
         all(x(1, 2) | x(3, 4))
       `;
     const result = await evaluate(input);
@@ -419,7 +419,7 @@ describe('scope', () => {
   it('effect handlers inject scoping', async () => {
     const input = `
       x := 1;
-      inject a: 1, b: 2 {
+      inject record { a: 1, b: 2 } {
         x := 2;
       };
       x
@@ -431,7 +431,7 @@ describe('scope', () => {
   it('declaration shadowing and closures', async () => {
     const input = `
       x := 1
-      f := fn do x
+      f := fn: x
       x := 2
       f()
     `;
@@ -549,7 +549,7 @@ describe('expressions', () => {
     });
 
     it('in finds existing key', async () => {
-      const input = `:key in (key: 1, key2: 2)`;
+      const input = `$key in (key: 1, key2: 2)`;
       const result = await evaluate(input);
       expect(result).toBe(true);
     });
@@ -627,7 +627,7 @@ describe('expressions', () => {
     it('fn increment', async () => {
       const input = `
         mut line_handled_count := 0
-        inc := fn do line_handled_count++
+        inc := fn: line_handled_count++
         inc()
         line_handled_count
       `;
@@ -787,7 +787,7 @@ describe('expressions', () => {
     });
 
     it('with dynamic variable name', async () => {
-      const input = `1 is [:dyn] and 1 == [:dyn]`;
+      const input = `1 is [$dyn] and 1 == [$dyn]`;
       const result = await evaluate(input);
       expect(result).toEqual(true);
     });
@@ -821,13 +821,13 @@ describe('expressions', () => {
     });
 
     it("default value using current pattern's variable", async () => {
-      const input = `if (1,) is (a, b = (a + 1), c = (b + 1)) do (a, b, c)`;
+      const input = `if (1,) is (a, b = (a + 1), c = (b + 1)): (a, b, c)`;
       const result = await evaluate(input);
       expect(result).toEqual([1, 2, 3]);
     });
 
-    it('switch', async () => {
-      const input = `switch 1 { 1 -> 2, 3 -> 4 }`;
+    it('match', async () => {
+      const input = `match 1 { 1 -> 2; 3 -> 4 }`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
@@ -852,7 +852,7 @@ describe('expressions', () => {
       expect(await evaluate(`mut x := (a: 1, b: 2); x.a = 3; x`)).toEqual(
         createRecord({ a: 3, b: 2 })
       );
-      expect(await evaluate(`mut x := (a: 1, b: 2); x[:b] = 4; x`)).toEqual(
+      expect(await evaluate(`mut x := (a: 1, b: 2); x[$b] = 4; x`)).toEqual(
         createRecord({ a: 1, b: 4 })
       );
       expect(await evaluate(`mut x := (1, 2); x[0] = 3; x`)).toEqual([3, 2]);
@@ -885,49 +885,49 @@ describe('expressions', () => {
     });
 
     it('if is', async () => {
-      const input = `if 1 is a do a + 1`;
+      const input = `if 1 is a: a + 1`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
 
     it('if is not', async () => {
-      const input = `if 1 is not a do 0 else a + 1`;
+      const input = `if 1 is not a: 0 else a + 1`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
 
     it('if is with not-reuse pattern binds second value', async () => {
-      const input = `if (1, 2) is (not a, a) do a else 0`;
+      const input = `if (1, 2) is (not a, a): a else 0`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
 
     it('if is with not-reuse pattern false branch sees reused value', async () => {
-      const input = `if (1, 1) is (not a, a) do 0 else a + 1`;
+      const input = `if (1, 1) is (not a, a): 0 else a + 1`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
 
     it('if is with not-reuse pattern on rhs binds first value', async () => {
-      const input = `if (1, 2) is (a, not a) do a else 0`;
+      const input = `if (1, 2) is (a, not a): a else 0`;
       const result = await evaluate(input);
       expect(result).toBe(1);
     });
 
     it('if-then', async () => {
-      const input = `if true do 123`;
+      const input = `if true: 123`;
       const result = await evaluate(input);
       expect(result).toBe(123);
     });
 
     it('if-then-else', async () => {
-      const input = `if true do 123 else 456`;
+      const input = `if true: 123 else 456`;
       const result = await evaluate(input);
       expect(result).toBe(123);
     });
 
     it('if-then-elseif-then-else', async () => {
-      const input = `if true do 123 else if false do 789 else 456`;
+      const input = `if true: 123 else if false: 789 else 456`;
       const result = await evaluate(input);
       expect(result).toBe(123);
     });
@@ -951,43 +951,43 @@ describe('expressions', () => {
     });
 
     it('for loop', async () => {
-      const input = `for x in (1, 2, 3) do x`;
+      const input = `for x in (1, 2, 3): x`;
       const result = await evaluate(input);
       expect(result).toEqual([1, 2, 3]);
     });
 
     it('for loop map', async () => {
-      const input = `for x in (1, 2, 3) do x+1`;
+      const input = `for x in (1, 2, 3): x+1`;
       const result = await evaluate(input);
       expect(result).toEqual([2, 3, 4]);
     });
 
     it('for loop filter', async () => {
-      const input = `for x in (1, 2, 3) do if x > 1 do x + 1`;
+      const input = `for x in (1, 2, 3): if x > 1: x + 1`;
       const result = await evaluate(input);
       expect(result).toEqual([3, 4]);
     });
 
     it('while loop continue', async () => {
-      const input = `mut x := 0; mut y := (); while x < 3 { x++; if x == 1 do continue(); y = ...y, x }; x, y`;
+      const input = `mut x := 0; mut y := (); while x < 3 { x++; if x == 1: continue(); y = ...y, x }; x, y`;
       const result = await evaluate(input);
       expect(result).toEqual([3, [2, 3]]);
     });
 
     it('while loop break', async () => {
-      const input = `while true do break _`;
+      const input = `while true: break _`;
       const result = await evaluate(input);
       expect(result).toBe(null);
     });
 
     it('while loop break value', async () => {
-      const input = `while true do break 1`;
+      const input = `while true: break 1`;
       const result = await evaluate(input);
       expect(result).toBe(1);
     });
 
     it('while loop', async () => {
-      const input = `mut x := 0; while x < 10 do x++; x`;
+      const input = `mut x := 0; while x < 10: x++; x`;
       const result = await evaluate(input);
       expect(result).toBe(10);
     });
@@ -1027,10 +1027,9 @@ describe('expressions', () => {
     });
 
     it('dynamic variable name', async () => {
-      expect(await evaluate(`x := 1; [:x]`)).toBe(1);
-      expect(await evaluate(`[:x] := 1; [:x]`)).toBe(1);
-      expect(await evaluate(`[:x] := 1; x`)).toBe(1);
-      expect(await evaluate(`name := :x; [name] := 1; [name]`)).toBe(1);
+      expect(await evaluate(`x := 1; [$x]`)).toBe(1);
+      expect(await evaluate(`[$x] := 1; [$x]`)).toBe(1);
+      expect(await evaluate(`[$x] := 1; x`)).toBe(1);
       expect(
         async () => await evaluate(`name := 2; [name] := 1; [name]`)
       ).rejects.toThrow();
@@ -1125,8 +1124,7 @@ describe('expressions', () => {
           import "std/io" as io
 
           // file closed at the end of statement
-          io.open "./file.txt" fn file do
-            file.write("hello")
+          io.open "./file.txt" file -> file.write("hello")
 
           123
         `;
@@ -1184,7 +1182,7 @@ describe('expressions', () => {
     //       handle := open "file.txt" fn file {
     //         file.write("hello")
 
-    //         fn do file.write("world")
+    //         fn: file.write("world")
     //       }
 
     //       handle() // error
@@ -1201,7 +1199,7 @@ describe('expressions', () => {
     //       status, handle := open "file.txt" fn file {
     //         file.write("hello")
 
-    //         :done, file
+    //         $done, file
     //       }
 
     //       handle.write("world") // error
@@ -1345,8 +1343,8 @@ describe('expressions', () => {
     
           while true {
             value, status := <-? lines
-            if status == :empty do continue()
-            if status == :closed do break()
+            if status == $empty: continue()
+            if status == $closed: break()
             value
           }
         `;
@@ -1366,8 +1364,8 @@ describe('expressions', () => {
     
           while true {
             value, status := <-?lines
-            if status == :empty do continue()
-            if status == :closed do break()
+            if status == $empty: continue()
+            if status == $closed: break()
             value
           }
         `;
@@ -1394,7 +1392,7 @@ describe('expressions', () => {
     });
 
     it('await async', async () => {
-      const input = `f := fn x do x + 1; await async f 1`;
+      const input = `f := x -> x + 1; await async f 1`;
       const result = await evaluate(input);
       expect(result).toBe(2);
     });
@@ -1443,8 +1441,8 @@ describe('expressions', () => {
       const input = `
         emitter := event()
         mut counter := ""
-        subscribe emitter fn x do counter += x + "1"
-        once emitter fn x do counter += x + "2"
+        subscribe emitter x -> counter += x + "1"
+        once emitter x -> counter += x + "2"
         
         emit emitter "hello"
 
@@ -1576,13 +1574,13 @@ describe('expressions', () => {
   describe('effect handlers', () => {
     it('all in one', async () => {
       const input = `
-        inject a: 1, b: 2 {
-          a := handle (:a) ()
-          b := handle (:b) ()
-          inject a: a+1, b: b+2 {
-            mask :a {
-              without :b {
-                a := handle (:a) ()
+        inject record { a: 1, b: 2 } {
+          a := handle ($a) ()
+          b := handle ($b) ()
+          inject record { a: a+1, b: b+2 } {
+            mask $a {
+              without $b {
+                a := handle ($a) ()
                 a + 1
               }
             }
@@ -1594,21 +1592,21 @@ describe('expressions', () => {
     });
 
     it('inject', async () => {
-      const input = `inject a: 1, b: 2 -> handle (:a) (), handle (:b) ()`;
+      const input = `inject record { a: 1, b: 2 } -> handle ($a) (), handle ($b) ()`;
       const result = await evaluate(input);
       expect(result).toEqual([1, 2]);
     });
 
     it('inject shadowing', async () => {
       const input = `
-        inject a: 1, b: 2 ->
-        a := handle (:a) ()
-        b := handle (:b) ()
+        inject record { a: 1, b: 2 } ->
+        a := handle ($a) ()
+        b := handle ($b) ()
           
-        inject a: a+1, b: b+2 ->
+        inject record { a: a+1, b: b+2 } ->
 
-        handle (:a) (),
-        handle (:b) ()
+        handle ($a) (),
+        handle ($b) ()
       `;
       const result = await evaluate(input);
       expect(result).toEqual([2, 4]);
@@ -1616,14 +1614,14 @@ describe('expressions', () => {
 
     it('mask', async () => {
       const input = `
-        inject a: 1, b: 2 ->
-        a := handle (:a) ()
-        b := handle (:b) ()
+        inject record { a: 1, b: 2 } ->
+        a := handle ($a) ()
+        b := handle ($b) ()
         
-        inject a: a+1, b: b+2 ->
-        mask :a ->
-        a := handle (:a) ()
-        b := handle (:b) ()
+        inject record { a: a+1, b: b+2 } ->
+        mask $a ->
+        a := handle ($a) ()
+        b := handle ($b) ()
         a, b
       `;
       const result = await evaluate(input);
@@ -1632,9 +1630,9 @@ describe('expressions', () => {
 
     it('without', async () => {
       const input = `
-        inject a: 1 ->
-        without :a ->
-        (:a |> handle) ()  
+        inject record { a: 1 } ->
+        without $a ->
+        ($a |> handle) ()  
       `;
       expect(async () => await evaluate(input)).rejects.toThrow();
     });
@@ -1642,15 +1640,15 @@ describe('expressions', () => {
     it('parallel', async () => {
       const input = `
         f := fn {
-          a := handle (:a) ()
-          b := handle (:b) ()
+          a := handle ($a) ()
+          b := handle ($b) ()
           a + b
         }
         
-        inject a: 1, b: 2 ->
+        inject record { a: 1, b: 2 } ->
         x1 := f()
-        x2 := async { inject a: 3       do f() }
-        x3 := async { inject a: 5, b: 4 do f() }
+        x2 := async { inject record { a: 3 } { f() } }
+        x3 := async { inject record { a: 5, b: 4 } { f() } }
         x1, await x2, await x3
       `;
       const result = await evaluate(input);
@@ -1660,11 +1658,11 @@ describe('expressions', () => {
     it('block-inject-fn-handle twice backtracking', async () => {
       const input = `
         f := fn {
-          handle (:a) ()
-          handle (:a) ()
+          handle ($a) ()
+          handle ($a) ()
         }
         
-        { inject a: 3 do f() }
+        { inject record { a: 3 } { f() } }
       `;
       const result = await evaluate(input);
       expect(result).toEqual(3);
@@ -1672,8 +1670,8 @@ describe('expressions', () => {
 
     it('block-inject-fn-handle backtracking', async () => {
       const input = `
-        f := fn do handle (:a) ()
-        { inject a: 3 do f() }
+        f := fn: handle ($a) ()
+        { inject record { a: 3 } { f() } }
       `;
       const result = await evaluate(input);
       expect(result).toEqual(3);
@@ -1681,14 +1679,14 @@ describe('expressions', () => {
 
     it('multiple continuation calls', async () => {
       const input = `
-        decide := :decide |> handle
+        decide := $decide |> handle
         _handler := decide: handler fn (callback, value) {
             x1 := callback(true)
             x2 := callback(false)
             x1, x2
           }
         inject _handler ->
-        if decide() do 123 else 456
+        if decide(): 123 else 456
       `;
       const result = await evaluate(input);
       expect(result).toStrictEqual([123, 456]);
@@ -1704,7 +1702,7 @@ describe('expressions', () => {
         
         m := inject _handler {
           m := (1,)
-          handle (:do) ()
+          handle ($do) ()
           m[0] = m[0] + 1
           m
         }
@@ -1726,9 +1724,9 @@ describe('expressions', () => {
           mut n := 1
           m, f := inject _handler {
             mut m := 1
-            f := fn do m
-            handle (:do) ()
-            g := fn do m, f()
+            f := fn: m
+            handle ($do) ()
+            g := fn: m, f()
             m = m + 1
             n = n + 1
             m, g
@@ -1751,7 +1749,7 @@ describe('expressions', () => {
         mut n := 1
         inject _handler {
           mut m := 1
-          handle (:do) ()
+          handle ($do) ()
           m = m + 1
           n = n + 1
           m, n
@@ -1771,7 +1769,7 @@ describe('expressions', () => {
         
         inject _handler {
           mut m := 1
-          handle (:do) ()
+          handle ($do) ()
           m = m + 1
           m
         }
@@ -1782,8 +1780,8 @@ describe('expressions', () => {
 
     it('no continuation calls sequential', async () => {
       const input = `
-        decide := :decide |> handle
-        _handler := decide: handler fn (callback, value) do 126
+        decide := $decide |> handle
+        _handler := decide: handler fn (callback, value) { 126 }
         inject _handler ->
         decide(); 123
       `;
@@ -1793,10 +1791,10 @@ describe('expressions', () => {
 
     it('no continuation calls', async () => {
       const input = `
-        decide := :decide |> handle
-        _handler := decide: handler fn (callback, value) do 126
+        decide := $decide |> handle
+        _handler := decide: handler fn (callback, value) { 126 }
         inject _handler ->
-        if decide() do 123 else 456
+        if decide(): 123 else 456
       `;
       const result = await evaluate(input);
       expect(result).toStrictEqual(126);
@@ -1804,10 +1802,10 @@ describe('expressions', () => {
 
     it('single continuation call', async () => {
       const input = `
-        decide := :decide |> handle
-        _handler := decide: handler fn (callback, value) do callback true
+        decide := $decide |> handle
+        _handler := decide: handler fn (callback, value) { callback true }
         inject _handler ->
-        if decide() do 123 else 456
+        if decide(): 123 else 456
       `;
       const result = await evaluate(input);
       expect(result).toStrictEqual(123);
@@ -1816,14 +1814,14 @@ describe('expressions', () => {
     it('multi-level state backtracking', async () => {
       const input = `
         inject
-          [:do]: handler fn (callback, _) {
+          [$do]: handler fn (callback, _) {
             callback false
             callback true
           }
         {
           mut m := 1
           without () -> // just creates new scope
-          if (:do |> handle)() do m
+          if ($do |> handle)(): m
           else m++
         }
       `;
@@ -1834,13 +1832,13 @@ describe('expressions', () => {
     it('disjoint-level state backtracking', async () => {
       const input = `
         inject
-          [:do]: handler fn (callback, _) {
-            break_handler := [:break]: handler fn (_, v) { v }
+          [$do]: handler fn (callback, _) {
+            break_handler := [$break]: handler fn (_, v) { v }
             inject break_handler { callback() }
           }
         {
-          (:do |> handle) ()
-          (:break |> handle) 1
+          ($do |> handle) ()
+          ($break |> handle) 1
         }
       `;
       const result = await evaluate(input);
@@ -1849,8 +1847,8 @@ describe('expressions', () => {
 
     it('choose int loop', async () => {
       const input = `
-        decide := :decide |> handle
-        fail := :fail |> handle
+        decide := $decide |> handle
+        fail := $fail |> handle
         
         false_branch_first :=
           decide: handler fn (callback, _) {
@@ -1861,11 +1859,11 @@ describe('expressions', () => {
         inject false_branch_first {
           mut m, n := 1, 3
           a := loop {
-            if m > n do fail()
-            if decide() do break m
+            if m > n: fail()
+            if decide(): break m
             m++
           }
-          if a != 2 do fail()
+          if a != 2: fail()
           a
         }
       `;
@@ -1875,9 +1873,9 @@ describe('expressions', () => {
 
     it('unhandled fail', async () => {
       const input = `
-        inject [:do]: handler fn (callback, _) { callback true } {
-          { if (:do |> handle)() do break 1 else 2 }
-          (:fail |> handle)()
+        inject record { [$do]: handler fn (callback, _) { callback true } } {
+          { if ($do |> handle)(): break 1 else 2 }
+          ($fail |> handle)()
         }
       `;
       const result = await evaluate(input);
@@ -1887,11 +1885,11 @@ describe('expressions', () => {
 
     it('choose int recursion', async () => {
       const input = `
-        decide := :decide |> handle
-        fail := :fail |> handle
+        decide := $decide |> handle
+        fail := $fail |> handle
         choose_int := fn (m, n) {
-          if m > n do fail()
-          if decide() do m else self(m+1, n)
+          if m > n: fail()
+          if decide(): m else self(m+1, n)
         }
         
         false_branch_first :=
@@ -1904,7 +1902,7 @@ describe('expressions', () => {
           
         inject false_branch_first {
           a := choose_int(1, 3)
-          if a != 2 do fail()
+          if a != 2: fail()
           a
         }
       `;
@@ -1916,30 +1914,30 @@ describe('expressions', () => {
       const input = `
         import "std/math" as { floor, sqrt }
 
-        decide := :decide |> handle
-        fail := :fail |> handle
+        decide := $decide |> handle
+        fail := $fail |> handle
         choose_int := fn (m, n) {
-          if m > n do fail()
-          if decide() do m else self(m+1, n)
+          if m > n: fail()
+          if decide(): m else self(m+1, n)
         }
 
         pythagorean_triple := fn m, n {
           a := choose_int(m, n);
           b := choose_int(a + 1, n + 1);
           c := sqrt (a^2 + b^2);
-          if floor c != c do fail()
+          if floor c != c: fail()
 
           (a, b, c)
         };
         
         false_branch_first :=
           decide: handler fn (callback, _) {
-            fail_handler := fail: handler fn do callback false
+            fail_handler := fail: handler fn: callback false
             inject fail_handler { callback true }
           };
         true_branch_first :=
           decide: handler fn (callback, _) {
-            fail_handler := fail: handler fn do callback true
+            fail_handler := fail: handler fn: callback true
             inject fail_handler { callback false }
           };
 
@@ -1960,11 +1958,11 @@ describe('expressions', () => {
             result, logs := callback msg
             result, (msg, ...logs)
           },
-          [return_handler]: fn x do x, ()
+          [return_handler]: fn x { x, () }
 
-        log := handle(:log)
+        log := handle($log)
 
-        f := fn do log 234
+        f := fn: log 234
 
         inject logger {
           log 123
@@ -1984,27 +1982,27 @@ describe('expressions', () => {
         // can abstract db queries for example, instead of simple value state
         state :=
           get: handler fn (callback, _) {
-            fn state do (callback state) state
+            fn state { (callback state) state }
           },
           set: handler fn (callback, state) {
-            fn do (callback state) state
+            fn: (callback state) state
           },
           [return_handler]: fn x {
-            fn state do state, x
+            fn state { state, x }
           }
         transaction :=
           get: handler fn (callback, _) {
-            fn state do (callback state) state
+            fn state { (callback state) state }
           },
           set: handler fn (callback, state) {
-            fn do (callback state) state
+            fn: (callback state) state
           },
           [return_handler]: fn x {
             fn state { set state; x }
           }
 
-        set := :set |> handle
-        get := :get |> handle
+        set := $set |> handle
+        get := $get |> handle
 
         inject state {
           set 123
@@ -2040,7 +2038,7 @@ describe('expressions', () => {
     });
 
     it('atom (global symbol)', async () => {
-      const input = `:atom`;
+      const input = `$atom`;
       const result = await evaluate(input);
       expect(isSymbol(result)).toBe(true);
     });

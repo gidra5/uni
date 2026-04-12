@@ -28,6 +28,7 @@ export const OperatorNodeType = {
   MOD: '%',
   POW: 'pow',
   PARALLEL: 'parallel',
+  SUPERPOSITION: 'superposition',
   SEND: 'send',
   LABEL: ':',
   TUPLE: ',',
@@ -99,6 +100,7 @@ export const NodeType = {
   RECORD: 'object',
   LIKE: 'like',
   STRICT: 'strict',
+  TEMPLATE: 'template',
 } as const;
 export type NodeType = (typeof NodeType)[keyof typeof NodeType];
 
@@ -144,6 +146,7 @@ export type ExpressionNode =
   | NameNode
   | NumberNode
   | StringNode
+  | TemplateNode
   | AtomNode
   | BlockNode
   | SequenceNode
@@ -186,6 +189,12 @@ type StringNode = {
   data: { value: string };
   type: typeof NodeType.STRING;
   children: [];
+};
+type TemplateNode = {
+  id: string;
+  data: {};
+  type: typeof NodeType.TEMPLATE;
+  children: ExpressionNode[];
 };
 type AtomNode = {
   id: string;
@@ -234,7 +243,9 @@ type FunctionNode = {
   id: string;
   data: { isTopFunction?: false };
   type: typeof NodeType.FUNCTION;
-  children: [MatchPatternNode, ExpressionNode];
+  children:
+    | [MatchPatternNode, ExpressionNode]
+    | [MatchPatternNode, ExpressionNode, ExpressionNode];
 };
 
 type PatternNode =
@@ -371,6 +382,7 @@ const exprPrecedenceList: [NodeType, Fixity, Associativity?][] = [
   [NodeType.INC_ASSIGN, Fixity.PREFIX],
 
   [NodeType.PARALLEL, Fixity.INFIX, Associativity.LEFT_AND_RIGHT],
+  [NodeType.SUPERPOSITION, Fixity.INFIX, Associativity.LEFT_AND_RIGHT],
   [NodeType.PIPE, Fixity.INFIX, Associativity.LEFT_AND_RIGHT],
   [NodeType.TUPLE, Fixity.INFIX, Associativity.LEFT_AND_RIGHT],
   [NodeType.LABEL, Fixity.INFIX, Associativity.RIGHT],

@@ -16,6 +16,7 @@ import {
   node as _node,
   script,
   module,
+  sequence,
   token,
   Precedence,
   getExprPrecedence as _getExprPrecedence,
@@ -59,6 +60,12 @@ const postfix = (group: Tree, lhs: Tree): Tree => {
 const prefix = (group: Tree, rhs: Tree): Tree => {
   const { children } = group;
   return { ...group, children: [...children, rhs] };
+};
+
+const isIncompleteOperator = (node: Tree): boolean => {
+  const [left, right] = _getExprPrecedence(node.type);
+  if (left === null || right === null) return false;
+  return node.children.length < 2;
 };
 
 export const showPos = (
@@ -109,7 +116,9 @@ const idToExprOp = {
   ';': NodeType.SEQUENCE,
   '<-': NodeType.SEND,
   '?<-': NodeType.SEND_STATUS,
+  '<-?': NodeType.SEND_STATUS,
   '|': NodeType.PARALLEL,
+  '&': NodeType.SUPERPOSITION,
   '|>': NodeType.PIPE,
   and: NodeType.AND,
   or: NodeType.OR,
@@ -147,7 +156,7 @@ const idToPatternOp = {
 
 const idToPrefixPatternOp = {
   '...': NodeType.SPREAD,
-  ':': NodeType.ATOM,
+  $: NodeType.ATOM,
   export: NodeType.EXPORT,
   mut: NodeType.MUTABLE,
   like: NodeType.LIKE,
@@ -160,6 +169,33 @@ const tokenIncludes = (token: Token | undefined, tokens: string[]): boolean =>
   !!token &&
   (tokens.includes(token.src) ||
     (tokens.includes('\n') && token.type === 'newline'));
+
+const looksLikeMatchBody = (src: TokenPos[], start: number): boolean => {
+  let depth = 0;
+  let sawTopLevelToken = false;
+
+  for (let index = start; src[index]; index++) {
+    const token = src[index];
+
+    if (token.src === '{') {
+      depth++;
+      continue;
+    }
+
+    if (token.src === '}') {
+      depth--;
+      if (depth === 0) return !sawTopLevelToken;
+      continue;
+    }
+
+    if (depth !== 1 || token.type === 'newline') continue;
+
+    sawTopLevelToken = true;
+    if (token.src === '->') return true;
+  }
+
+  return false;
+};
 
 type Context = Readonly<{
   lhs: boolean;
@@ -184,7 +220,36 @@ const parseValue: Parser = (src, i) => {
   const start = index;
   const nodePosition = () => mapListPosToPos(position(start, index), src);
 
-  if (src[index].src === ':') {
+  const templateToken = src[index];
+  if (templateToken.type === 'template') {
+    index++;
+    const token = templateToken;
+    const templateChildren = token.parts.map((part) => {
+      if (part.type === 'string') {
+        return _node(NodeType.STRING, {
+          data: { value: part.value },
+          position: { start: token.start, end: token.end },
+        });
+      }
+
+      if (part.tokens.length === 0) {
+        return error(SystemError.missingOperand(part.position), part.position);
+      }
+
+      const [nextIndex, expr] = parseExpr(newContext())(part.tokens, 0);
+      if (nextIndex < part.tokens.length) return expr;
+      return expr;
+    });
+
+    const node = _node(NodeType.TEMPLATE, {
+      position: nodePosition(),
+      children: templateChildren,
+    });
+    inject(Injectable.ASTNodePrecedenceMap).set(node.id, [null, null]);
+    return [index, node];
+  }
+
+  if (src[index].src === '$') {
     index++;
 
     if (!src[index]) {
@@ -225,6 +290,107 @@ const parseValue: Parser = (src, i) => {
   index++;
   return [index, token(src[index - 1], nodePosition())];
 };
+
+const parseFunctionExpression =
+  (context: Context, nodePosition: () => Position): Parser =>
+  (src, i) => {
+    let index = i;
+
+    const createNode = (pattern: Tree, expr?: Tree, typeExpr?: Tree) => {
+      const children = expr
+        ? typeExpr
+          ? [pattern, typeExpr, expr]
+          : [pattern, expr]
+        : [pattern];
+      const node = _node(NodeType.FUNCTION, {
+        position: nodePosition(),
+        children,
+        data: { isTopFunction: true },
+      });
+      if (expr) {
+        inject(Injectable.ASTNodePrecedenceMap).set(node.id, [null, null]);
+      }
+      return node;
+    };
+
+    const startsImmediateForm = tokenIncludes(src[index], [':', 'do', '->', '{']);
+
+    let pattern: Tree;
+    if (startsImmediateForm) {
+      pattern = implicitPlaceholder(indexPosition(src[index]?.start ?? i));
+    } else {
+      [index, pattern] = parsePattern({
+        ...context,
+        followSet: [...context.followSet, 'do', '->', '{'],
+      })(src, index);
+    }
+
+    const nextToken = src[index]?.src;
+    if (!nextToken) {
+      return [
+        index,
+        error(SystemError.endOfSource(nodePosition()), createNode(pattern)),
+      ];
+    }
+
+    if (nextToken === ':') {
+      index++;
+      return [index, createNode(pattern)];
+    }
+
+    if (nextToken === '{') {
+      const identity = (expr: Tree) => expr;
+      let expr: Tree;
+      [index, expr] = parsePairGroup(context, ['{', '}'], parseExpr, identity)(
+        src,
+        index
+      );
+      return [index, createNode(pattern, expr)];
+    }
+
+    if (nextToken === '->') {
+      index++;
+
+      if (src[index]?.src !== '{') {
+        let typeExpr: Tree;
+        const [typeIndex, parsedType] = parseExpr({
+          ...context,
+          followSet: [...context.followSet, '{'],
+        })(src, index);
+        typeExpr = parsedType;
+
+        if (src[typeIndex]?.src === '{') {
+          const identity = (expr: Tree) => expr;
+          let expr: Tree;
+          [index, expr] = parsePairGroup(
+            context,
+            ['{', '}'],
+            parseExpr,
+            identity
+          )(src, typeIndex);
+          return [index, createNode(pattern, expr, typeExpr)];
+        }
+      }
+
+      const precedence = _getExprPrecedence(NodeType.SEQUENCE);
+      let expr: Tree;
+      [index, expr] = parsePratt(
+        context,
+        parseExprGroup,
+        getExprPrecedence,
+        precedence[1]! - 1
+      )(src, index);
+      return [index, createNode(pattern, expr)];
+    }
+
+    return [
+      index,
+      error(
+        SystemError.missingToken(nodePosition(), 'do', ':', '->', '{'),
+        createNode(pattern)
+      ),
+    ];
+  };
 
 const parsePairGroup =
   (
@@ -275,36 +441,50 @@ const parseStatementForm =
   (
     context: Context,
     parseInner: ContextParser,
-    node: (inner: Tree, ast?: Tree) => Tree
+    node: (inner: Tree, ast?: Tree) => Tree,
+    statementTokens: string[] = ['do', '->', '{']
   ) =>
   (src: TokenPos[], i: number): [index: number, ast: Tree] => {
     let index = i;
     const start = index;
     const nodePosition = () => mapListPosToPos(position(start, index), src);
+    const parseWithFollowSet = (followSet: string[]) =>
+      parseInner({
+        ...context,
+        followSet: [...context.followSet, ...followSet],
+      })(src, i);
+
     let inner: Tree;
-    [index, inner] = parseInner({
-      ...context,
-      followSet: [...context.followSet, 'do', '->', '{'],
-    })(src, index);
+    [index, inner] = parseWithFollowSet(statementTokens);
     const token = src[index]?.src;
 
-    if (!token)
+    if (
+      token === ':' &&
+      (inner.type === NodeType.ERROR || isIncompleteOperator(inner))
+    ) {
+      const tokensWithoutColon = statementTokens.filter((token) => token !== ':');
+      [index, inner] = parseWithFollowSet(tokensWithoutColon);
+    }
+
+    const nextToken = src[index]?.src;
+
+    if (!nextToken)
       return [
         index,
         error(SystemError.endOfSource(nodePosition()), node(inner)),
       ];
 
-    if (token === '{') {
+    if (nextToken === '{') {
       const _node = (expr: Tree) => node(inner, expr);
       return parsePairGroup(context, ['{', '}'], parseExpr, _node)(src, index);
     }
 
-    if (token === 'do') {
+    if (nextToken === ':') {
       index++;
       return [index, node(inner)];
     }
 
-    if (token === '->') {
+    if (nextToken === '->') {
       index++;
       const precedence = _getExprPrecedence(NodeType.SEQUENCE);
       let expr: Tree;
@@ -320,7 +500,7 @@ const parseStatementForm =
     return [
       index,
       error(
-        SystemError.missingToken(nodePosition(), 'do', 'newline', '{'),
+        SystemError.missingToken(nodePosition(), ...statementTokens),
         node(inner)
       ),
     ];
@@ -503,26 +683,7 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
 
   if (!context.lhs && src[index].src === 'fn') {
     index++;
-
-    const node = (pattern: Tree, expr?: Tree) => {
-      if (!expr) {
-        return _node(NodeType.FUNCTION, {
-          position: nodePosition(),
-          children: [pattern],
-          data: { isTopFunction: true },
-        });
-      }
-
-      const node = _node(NodeType.FUNCTION, {
-        position: nodePosition(),
-        children: [pattern, expr],
-        data: { isTopFunction: true },
-      });
-      inject(Injectable.ASTNodePrecedenceMap).set(node.id, [null, null]);
-      return node;
-    };
-
-    return parseStatementForm(context, parsePattern, node)(src, index);
+    return parseFunctionExpression(context, nodePosition)(src, index);
   }
 
   if (!context.lhs && src[index].src === 'if') {
@@ -537,7 +698,8 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
     [index, result] = parseStatementForm(
       context,
       parseExpr,
-      __node
+      __node,
+      ['do', ':', '->', '{']
     )(src, index);
 
     const condition = result.children[0];
@@ -619,7 +781,12 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
       return node;
     };
 
-    return parseStatementForm(context, parseExpr, node)(src, index);
+    return parseStatementForm(
+      context,
+      parseExpr,
+      node,
+      ['do', ':', '->', '{']
+    )(src, index);
   }
 
   if (!context.lhs && src[index].src === 'for') {
@@ -662,65 +829,77 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
       return node;
     };
 
-    return parseStatementForm(context, parseExpr, node)(src, index);
+    return parseStatementForm(
+      context,
+      parseExpr,
+      node,
+      ['do', ':', '->', '{']
+    )(src, index);
   }
 
-  if (!context.lhs && src[index].src === 'switch') {
-    index++;
+  if (!context.lhs && src[index].src === 'match') {
     let value: Tree;
-    [index, value] = parseExpr({
+    let nextIndex: number;
+    [nextIndex, value] = parseExpr({
       ...context,
       followSet: [...context.followSet, '{'],
-    })(src, index);
-    const cases: Tree[] = [];
-    const node = () =>
-      _node(NodeType.MATCH, {
-        position: nodePosition(),
-        children: [value, ...cases],
-      });
+    })(src, index + 1);
 
-    if (src[index]?.src !== '{') {
-      return [
-        index,
-        error(SystemError.missingToken(nodePosition(), '{'), node()),
-      ];
-    }
-    index++;
+    if (src[nextIndex]?.src === '{' && looksLikeMatchBody(src, nextIndex)) {
+      index = nextIndex;
+      const cases: Tree[] = [];
+      const node = () =>
+        _node(NodeType.MATCH, {
+          position: nodePosition(),
+          children: [value, ...cases],
+        });
 
-    context.followSet.push('}');
-    while (src[index] && src[index].src !== '}') {
-      if (src[index]?.type === 'newline') {
-        index++;
-        continue;
+      index++;
+
+      context.followSet.push('}');
+      while (src[index] && src[index].src !== '}') {
+        if (src[index]?.type === 'newline') {
+          index++;
+          continue;
+        }
+
+        let pattern: Tree;
+        [index, pattern] = parsePattern({
+          ...context,
+          followSet: [...context.followSet, '->'],
+        })(src, index);
+        if (src[index]?.src === '->') index++;
+
+        let body: Tree;
+        [index, body] = parseExpr({
+          ...context,
+          followSet: [...context.followSet, ';', '}'],
+        })(src, index);
+        if (src[index]?.src === ';') index++;
+
+        cases.push(_node(NodeType.MATCH_CASE, { children: [pattern, body] }));
       }
-      let pattern: Tree;
-      [index, pattern] = parsePattern({
-        ...context,
-        followSet: [...context.followSet, '->'],
-      })(src, index);
-      if (src[index]?.src === '->') index++;
-      // else error missing ->
-      let body: Tree;
-      [index, body] = parseExpr({
-        ...context,
-        followSet: [...context.followSet, ','],
-      })(src, index);
-      if (src[index]?.src === ',') index++;
+      context.followSet.pop();
 
-      const node = _node(NodeType.MATCH_CASE, { children: [pattern, body] });
-      cases.push(node);
+      if (src[index]?.src !== '}') {
+        return [
+          index,
+          error(SystemError.missingToken(nodePosition(), '}'), node()),
+        ];
+      }
+
+      index++;
+      return [index, node()];
     }
-    context.followSet.pop();
+  }
 
-    if (src[index]?.src !== '}') {
-      return [
-        index,
-        error(SystemError.missingToken(nodePosition(), '}'), node()),
-      ];
-    }
-
+  if (!context.lhs && src[index].src === 'record' && src[index + 1]?.src === '{') {
     index++;
-    return [index, node()];
+    const node = (expr: Tree) => {
+      inject(Injectable.ASTNodePrecedenceMap).set(expr.id, [null, null]);
+      return expr;
+    };
+    return parsePairGroup(context, ['{', '}'], parseExpr, node)(src, index);
   }
 
   if (!context.lhs && src[index].src === 'inject') {
@@ -1180,8 +1359,35 @@ const parsePattern =
 
 export const parseScript = (src: TokenPos[]) => {
   const context = newContext();
-  const [_, expr] = parseExpr(context)(src, 0);
-  return script(expr);
+  const children: ExpressionNode[] = [];
+  let index = 0;
+
+  while (src[index]) {
+    if (tokenIncludes(src[index], ['\n', ';'])) {
+      index++;
+      continue;
+    }
+
+    const [nextIndex, expr] = parseExpr(context)(src, index);
+    children.push(expr);
+
+    if (nextIndex <= index) {
+      index++;
+      continue;
+    }
+
+    index = nextIndex;
+  }
+
+  const flatChildren = children.flatMap((child) =>
+    child.type === NodeType.SEQUENCE ? child.children : [child]
+  ) as ExpressionNode[];
+
+  return script(
+    flatChildren.length === 1
+      ? flatChildren[0]
+      : (sequence(flatChildren) as ExpressionNode)
+  );
 };
 
 type DeclarationNode = ImportNode | DeclarationPatternNode | ExportNode;

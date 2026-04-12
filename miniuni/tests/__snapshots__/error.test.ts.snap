@@ -1,5 +1,114 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`finds all errors in example ' - )/q + )/' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 4,
+        "kind": "primary",
+        "message": "here",
+        "start": 1,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "here",
+        "start": 7,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 10,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 9,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example ' - )/q + )/' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "implicit_placeholder",
+                },
+              ],
+              "data": {},
+              "type": "minus",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "q",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`finds all errors in example '!' 1`] = `
 [
   {
@@ -35,6 +144,84 @@ exports[`finds all errors in example '!' 2`] = `
       ],
       "data": {},
       "type": "not",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '"""
+uwu\\()
+ 1' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 13,
+        "kind": "primary",
+        "message": "expected closing double quote",
+        "start": 0,
+      },
+    ],
+    "message": "Unterminated string literal",
+    "notes": [
+      "Strings must be enclosed in double quotes (")",
+      "Use \\ to escape special characters",
+    ],
+    "type": "UNTERMINATED_STRING",
+  },
+]
+`;
+
+exports[`finds all errors in example '"""
+uwu\\()
+ 1' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '"\\(")"' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 6,
+        "kind": "primary",
+        "message": "expected closing double quote",
+        "start": 0,
+      },
+    ],
+    "message": "Unterminated string literal",
+    "notes": [
+      "Strings must be enclosed in double quotes (")",
+      "Use \\ to escape special characters",
+    ],
+    "type": "UNTERMINATED_STRING",
+  },
+]
+`;
+
+exports[`finds all errors in example '"\\(")"' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
     },
   ],
   "data": {},
@@ -82,6 +269,123 @@ exports[`finds all errors in example '"1" 2' 2`] = `
       ],
       "data": {},
       "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '"uwu
+ 1' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "expected closing double quote",
+        "start": 0,
+      },
+    ],
+    "message": "Unterminated string literal",
+    "notes": [
+      "Strings must be enclosed in double quotes (")",
+      "Use \\ to escape special characters",
+    ],
+    "type": "UNTERMINATED_STRING",
+  },
+]
+`;
+
+exports[`finds all errors in example '"uwu
+ 1' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '"uwu\\(
+ 1' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 9,
+        "kind": "primary",
+        "message": "expected closing double quote",
+        "start": 0,
+      },
+    ],
+    "message": "Unterminated string literal",
+    "notes": [
+      "Strings must be enclosed in double quotes (")",
+      "Use \\ to escape special characters",
+    ],
+    "type": "UNTERMINATED_STRING",
+  },
+]
+`;
+
+exports[`finds all errors in example '"uwu\\(
+ 1' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '"uwu\\()
+ 1' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 10,
+        "kind": "primary",
+        "message": "expected closing double quote",
+        "start": 0,
+      },
+    ],
+    "message": "Unterminated string literal",
+    "notes": [
+      "Strings must be enclosed in double quotes (")",
+      "Use \\ to escape special characters",
+    ],
+    "type": "UNTERMINATED_STRING",
+  },
+]
+`;
+
+exports[`finds all errors in example '"uwu\\()
+ 1' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
     },
   ],
   "data": {},
@@ -176,6 +480,138 @@ exports[`finds all errors in example '({ 1 )' 2`] = `
       ],
       "data": {},
       "type": "parens",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '(1' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 2,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 0,
+      },
+    ],
+    "message": "Missing token, expected one of: ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example '(1' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "parens",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '(x[1 )' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 2,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 0,
+      },
+    ],
+    "message": "Missing token, expected one of: ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 4,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 2,
+      },
+    ],
+    "message": "Missing token, expected one of: "]"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 6,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 5,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example '(x[1 )' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+      ],
+      "data": {},
+      "type": "parens",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "square_brackets",
+    },
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
     },
   ],
   "data": {},
@@ -387,6 +823,96 @@ exports[`finds all errors in example '{ (1 }' 2`] = `
       ],
       "data": {},
       "type": "block",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '{ x[1 }' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 3,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 0,
+      },
+    ],
+    "message": "Missing token, expected one of: "}"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 3,
+      },
+    ],
+    "message": "Missing token, expected one of: "]"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 6,
+      },
+    ],
+    "message": "Unexpected closing token "}"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example '{ x[1 }' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+      ],
+      "data": {},
+      "type": "block",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "square_brackets",
+    },
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
     },
   ],
   "data": {},
@@ -855,6 +1381,180 @@ exports[`finds all errors in example '1 + (2 + 3) +' 2`] = `
 }
 `;
 
+exports[`finds all errors in example '1 + (2 + 3)) +' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 9,
+        "kind": "primary",
+        "message": "here",
+        "start": 9,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 12,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 11,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example '1 + (2 + 3)) +' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": 2,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 3,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": "add",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '1 + (2 + 3))' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 12,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 11,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example '1 + (2 + 3))' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": 2,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 3,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": "add",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+    {
+      "children": [],
+      "data": {},
+      "type": "implicit_placeholder",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`finds all errors in example '1 + * 2' 1`] = `
 [
   {
@@ -906,6 +1606,53 @@ exports[`finds all errors in example '1 + * 2' 2`] = `
           ],
           "data": {},
           "type": "*",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example '1 + + 2' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "Operator "+" can't be used in infix/postfix position",
+        "start": 4,
+      },
+    ],
+    "message": "prefix operator in infix/postfix position",
+    "notes": [],
+    "type": "MISPLACED_OPERATOR",
+  },
+]
+`;
+
+exports[`finds all errors in example '1 + + 2' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
         },
       ],
       "data": {},
@@ -1075,6 +1822,3236 @@ exports[`finds all errors in example '1 2' 2`] = `
 }
 `;
 
+exports[`finds all errors in example 'compound malformed arithmetic and call expression' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 2,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 1,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 6,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 29,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 28,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 31,
+        "kind": "primary",
+        "message": "Operator "*" can't be used in prefix position",
+        "start": 30,
+      },
+    ],
+    "message": "infix/postfix operator in prefix position",
+    "notes": [
+      "The "*" operator is an infix operator. Provide another operand to the left from it",
+    ],
+    "type": "MISPLACED_OPERATOR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 56,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 55,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 75,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 70,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 64,
+        "kind": "primary",
+        "message": "here",
+        "start": 64,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 85,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 84,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example 'compound malformed arithmetic and call expression' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {},
+                                  "type": "implicit_placeholder",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "x",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": "application",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                          ],
+                          "data": {},
+                          "type": "pow",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {},
+                              "type": "implicit_placeholder",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "x",
+                              },
+                              "type": "name",
+                            },
+                          ],
+                          "data": {},
+                          "type": "application",
+                        },
+                      ],
+                      "data": {},
+                      "type": "subtract",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 7,
+                      },
+                      "type": "number",
+                    },
+                  ],
+                  "data": {},
+                  "type": "add",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "i",
+                      },
+                      "type": "name",
+                    },
+                  ],
+                  "data": {},
+                  "type": "minus",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "subtract",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "j",
+                          },
+                          "type": "name",
+                        },
+                      ],
+                      "data": {},
+                      "type": "post_increment",
+                    },
+                  ],
+                  "data": {},
+                  "type": "parens",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 0,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": "/",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {},
+                          "type": "implicit_placeholder",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {},
+                                  "type": "implicit_placeholder",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "f",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": "*",
+                            },
+                          ],
+                          "data": {},
+                          "type": "parens",
+                        },
+                      ],
+                      "data": {},
+                      "type": "application",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": 7,
+                                  },
+                                  "type": "number",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "x",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": "subtract",
+                            },
+                          ],
+                          "data": {},
+                          "type": ",",
+                        },
+                      ],
+                      "data": {},
+                      "type": "parens",
+                    },
+                  ],
+                  "data": {},
+                  "type": "application",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "q",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": "/",
+            },
+          ],
+          "data": {},
+          "type": "subtract",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "send",
+              },
+              "type": "name",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [],
+                                          "data": {},
+                                          "type": "implicit_placeholder",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "x",
+                                          },
+                                          "type": "name",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "application",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": 7,
+                                      },
+                                      "type": "number",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "add",
+                                },
+                              ],
+                              "data": {},
+                              "type": "parens",
+                            },
+                          ],
+                          "data": {},
+                          "type": "minus",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "A",
+                              },
+                              "type": "name",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "j",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "i",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": ",",
+                            },
+                          ],
+                          "data": {},
+                          "type": "index",
+                        },
+                      ],
+                      "data": {},
+                      "type": "/",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {},
+                              "type": "implicit_placeholder",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 0,
+                              },
+                              "type": "number",
+                            },
+                          ],
+                          "data": {},
+                          "type": "application",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": 0.1,
+                          },
+                          "type": "number",
+                        },
+                      ],
+                      "data": {},
+                      "type": "application",
+                    },
+                  ],
+                  "data": {},
+                  "type": ",",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "application",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'compound malformed indexing and tuple expression' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 6,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 5,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 28,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 26,
+      },
+    ],
+    "message": "Expected left hand side for operator",
+    "notes": [
+      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
+    ],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 75,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 61,
+      },
+    ],
+    "message": "Missing token, expected one of: "]"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 73,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 68,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 84,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 81,
+      },
+    ],
+    "message": "Expected left hand side for operator",
+    "notes": [
+      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
+    ],
+    "type": "EVALUATION_ERROR",
+  },
+]
+`;
+
+exports[`finds all errors in example 'compound malformed indexing and tuple expression' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                          ],
+                          "data": {},
+                          "type": "pow",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {},
+                              "type": "implicit_placeholder",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "x",
+                              },
+                              "type": "name",
+                            },
+                          ],
+                          "data": {},
+                          "type": "application",
+                        },
+                      ],
+                      "data": {},
+                      "type": "subtract",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 7,
+                      },
+                      "type": "number",
+                    },
+                  ],
+                  "data": {},
+                  "type": "add",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "i",
+                      },
+                      "type": "name",
+                    },
+                  ],
+                  "data": {},
+                  "type": "minus",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "subtract",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "j",
+                      },
+                      "type": "name",
+                    },
+                  ],
+                  "data": {},
+                  "type": "parens",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 0,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": "/",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 1,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": "subtract",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 1,
+                      },
+                      "type": "number",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "f",
+                      },
+                      "type": "name",
+                    },
+                  ],
+                  "data": {},
+                  "type": "*",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "*",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": 27,
+                          },
+                          "type": "number",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "x",
+                          },
+                          "type": "name",
+                        },
+                      ],
+                      "data": {},
+                      "type": "subtract",
+                    },
+                  ],
+                  "data": {},
+                  "type": ",",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "q",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "send",
+              },
+              "type": "name",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": 2,
+                                      },
+                                      "type": "number",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": 7,
+                                      },
+                                      "type": "number",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "add",
+                                },
+                              ],
+                              "data": {},
+                              "type": "parens",
+                            },
+                          ],
+                          "data": {},
+                          "type": "minus",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "A",
+                          },
+                          "type": "name",
+                        },
+                      ],
+                      "data": {},
+                      "type": "/",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "j",
+                              },
+                              "type": "name",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "i",
+                              },
+                              "type": "name",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {},
+                                  "type": "implicit_placeholder",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": 0.1,
+                                  },
+                                  "type": "number",
+                                },
+                              ],
+                              "data": {},
+                              "type": "application",
+                            },
+                          ],
+                          "data": {},
+                          "type": ",",
+                        },
+                      ],
+                      "data": {},
+                      "type": "square_brackets",
+                    },
+                  ],
+                  "data": {},
+                  "type": ",",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "application",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "/",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'dangling close after arithmetic' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 8,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 5,
+      },
+    ],
+    "message": "Expected left hand side for operator",
+    "notes": [
+      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
+    ],
+    "type": "EVALUATION_ERROR",
+  },
+]
+`;
+
+exports[`finds all errors in example 'dangling close after arithmetic' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "subtract",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "*",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'dangling close then missing rhs' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "here",
+        "start": 7,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 8,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 5,
+      },
+    ],
+    "message": "Expected left hand side for operator",
+    "notes": [
+      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
+    ],
+    "type": "EVALUATION_ERROR",
+  },
+]
+`;
+
+exports[`finds all errors in example 'dangling close then missing rhs' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "subtract",
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 1,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": "*",
+        },
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'f + !' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "here",
+        "start": 4,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+]
+`;
+
+exports[`finds all errors in example 'f + !' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "not",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'leading whitespace before unexpected close' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 4,
+        "kind": "primary",
+        "message": "here",
+        "start": 4,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 6,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 5,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example 'leading whitespace before unexpected close' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "q",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy bubble_sort bodies' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 216,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 52,
+      },
+    ],
+    "message": "Missing token, expected one of: "do" or ":" or "->" or "{"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 216,
+        "kind": "primary",
+        "message": "somewhere here",
+        "start": 87,
+      },
+    ],
+    "message": "Missing token, expected one of: "do" or ":" or "->" or "{"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy bubble_sort bodies' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "bubble_sort",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "list",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": "mut",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "i",
+                          },
+                          "type": "name",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "range",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": 0,
+                                      },
+                                      "type": "number",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "application",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "list",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "name": "length",
+                                      },
+                                      "type": "atom",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "index",
+                                },
+                              ],
+                              "data": {},
+                              "type": "application",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "j",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "range",
+                                              },
+                                              "type": "name",
+                                            },
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": 0,
+                                              },
+                                              "type": "number",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "application",
+                                        },
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [],
+                                                      "data": {
+                                                        "value": "list",
+                                                      },
+                                                      "type": "name",
+                                                    },
+                                                    {
+                                                      "children": [],
+                                                      "data": {
+                                                        "name": "length",
+                                                      },
+                                                      "type": "atom",
+                                                    },
+                                                  ],
+                                                  "data": {},
+                                                  "type": "index",
+                                                },
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": "i",
+                                                  },
+                                                  "type": "name",
+                                                },
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": 1,
+                                                  },
+                                                  "type": "number",
+                                                },
+                                              ],
+                                              "data": {},
+                                              "type": "subtract",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "parens",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "application",
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [],
+                                                          "data": {
+                                                            "value": "list",
+                                                          },
+                                                          "type": "name",
+                                                        },
+                                                        {
+                                                          "children": [],
+                                                          "data": {
+                                                            "value": "j",
+                                                          },
+                                                          "type": "name",
+                                                        },
+                                                      ],
+                                                      "data": {},
+                                                      "type": "index",
+                                                    },
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [],
+                                                          "data": {
+                                                            "value": "list",
+                                                          },
+                                                          "type": "name",
+                                                        },
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "j",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": 1,
+                                                              },
+                                                              "type": "number",
+                                                            },
+                                                          ],
+                                                          "data": {},
+                                                          "type": "add",
+                                                        },
+                                                      ],
+                                                      "data": {},
+                                                      "type": "index",
+                                                    },
+                                                  ],
+                                                  "data": {},
+                                                  "type": ">",
+                                                },
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "list",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "j",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                          ],
+                                                          "data": {},
+                                                          "type": "index",
+                                                        },
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "list",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                            {
+                                                              "children": [
+                                                                {
+                                                                  "children": [],
+                                                                  "data": {
+                                                                    "value": "j",
+                                                                  },
+                                                                  "type": "name",
+                                                                },
+                                                                {
+                                                                  "children": [],
+                                                                  "data": {
+                                                                    "value": 1,
+                                                                  },
+                                                                  "type": "number",
+                                                                },
+                                                              ],
+                                                              "data": {},
+                                                              "type": "add",
+                                                            },
+                                                          ],
+                                                          "data": {},
+                                                          "type": "index",
+                                                        },
+                                                      ],
+                                                      "data": {},
+                                                      "type": ",",
+                                                    },
+                                                    {
+                                                      "children": [
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "list",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                            {
+                                                              "children": [
+                                                                {
+                                                                  "children": [],
+                                                                  "data": {
+                                                                    "value": "j",
+                                                                  },
+                                                                  "type": "name",
+                                                                },
+                                                                {
+                                                                  "children": [],
+                                                                  "data": {
+                                                                    "value": 1,
+                                                                  },
+                                                                  "type": "number",
+                                                                },
+                                                              ],
+                                                              "data": {},
+                                                              "type": "add",
+                                                            },
+                                                          ],
+                                                          "data": {},
+                                                          "type": "index",
+                                                        },
+                                                        {
+                                                          "children": [
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "list",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                            {
+                                                              "children": [],
+                                                              "data": {
+                                                                "value": "j",
+                                                              },
+                                                              "type": "name",
+                                                            },
+                                                          ],
+                                                          "data": {},
+                                                          "type": "index",
+                                                        },
+                                                      ],
+                                                      "data": {},
+                                                      "type": ",",
+                                                    },
+                                                  ],
+                                                  "data": {},
+                                                  "type": "=",
+                                                },
+                                                {
+                                                  "children": [
+                                                    {
+                                                      "children": [],
+                                                      "data": {
+                                                        "value": "return",
+                                                      },
+                                                      "type": "name",
+                                                    },
+                                                    {
+                                                      "children": [],
+                                                      "data": {
+                                                        "value": "list",
+                                                      },
+                                                      "type": "name",
+                                                    },
+                                                  ],
+                                                  "data": {},
+                                                  "type": "application",
+                                                },
+                                              ],
+                                              "data": {},
+                                              "type": "sequence",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {},
+                                          "type": "implicit_placeholder",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "if",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "sequence",
+                                },
+                              ],
+                              "data": {},
+                              "type": "for",
+                            },
+                          ],
+                          "data": {},
+                          "type": "sequence",
+                        },
+                      ],
+                      "data": {},
+                      "type": "for",
+                    },
+                  ],
+                  "data": {},
+                  "type": "block",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "bubble_sort",
+                      },
+                      "type": "name",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 5,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 3,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 4,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 1,
+                              },
+                              "type": "number",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 2,
+                              },
+                              "type": "number",
+                            },
+                          ],
+                          "data": {},
+                          "type": ",",
+                        },
+                      ],
+                      "data": {},
+                      "type": "parens",
+                    },
+                  ],
+                  "data": {},
+                  "type": "application",
+                },
+              ],
+              "data": {},
+              "type": "sequence",
+            },
+          ],
+          "data": {
+            "isTopFunction": true,
+          },
+          "type": "func",
+        },
+      ],
+      "data": {},
+      "type": ":=",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy colon atom in operator' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 4,
+        "kind": "primary",
+        "message": "replace ":key"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use "$key" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy colon atom in operator' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "name": "key",
+              },
+              "type": "atom",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "x",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "in",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": "y",
+          },
+          "type": "name",
+        },
+      ],
+      "data": {},
+      "type": "and",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy colon atom' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "replace ":atom"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use "$atom" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy colon atom' 2`] = `
+{
+  "children": [
+    {
+      "children": [],
+      "data": {
+        "name": "atom",
+      },
+      "type": "atom",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy fn do body' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 2,
+        "kind": "primary",
+        "message": "replace "do"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use ":" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy fn do body' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+      ],
+      "data": {
+        "isTopFunction": true,
+      },
+      "type": "func",
+    },
+    {
+      "children": [],
+      "data": {
+        "value": "y",
+      },
+      "type": "name",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy for do body' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 8,
+        "kind": "primary",
+        "message": "replace "do"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use ":" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy for do body' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": 1,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 2,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 3,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+      ],
+      "data": {},
+      "type": "for",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy if do body' 1`] = `[]`;
+
+exports[`finds all errors in example 'legacy if do body' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "true",
+          },
+          "type": "name",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 123,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "if",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy quick_sort bodies' 1`] = `[]`;
+
+exports[`finds all errors in example 'legacy quick_sort bodies' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "quick_sort",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "xs",
+              },
+              "type": "name",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "xs",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {},
+                                      "type": "implicit_placeholder",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "parens",
+                                },
+                              ],
+                              "data": {},
+                              "type": "==",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "return",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {},
+                                      "type": "implicit_placeholder",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "parens",
+                                },
+                              ],
+                              "data": {},
+                              "type": "application",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "pivot",
+                                          },
+                                          "type": "name",
+                                        },
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "rest",
+                                              },
+                                              "type": "name",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "...",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": ",",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "parens",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "xs",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": ":=",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "smaller",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "x",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "rest",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "x",
+                                              },
+                                              "type": "name",
+                                            },
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "pivot",
+                                              },
+                                              "type": "name",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "<",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "x",
+                                          },
+                                          "type": "name",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "if",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "for",
+                                },
+                              ],
+                              "data": {},
+                              "type": ":=",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "bigger",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "x",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "rest",
+                                      },
+                                      "type": "name",
+                                    },
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "x",
+                                              },
+                                              "type": "name",
+                                            },
+                                            {
+                                              "children": [],
+                                              "data": {
+                                                "value": "pivot",
+                                              },
+                                              "type": "name",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": ">=",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "x",
+                                          },
+                                          "type": "name",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "if",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "for",
+                                },
+                              ],
+                              "data": {},
+                              "type": ":=",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "return",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": "self",
+                                                  },
+                                                  "type": "name",
+                                                },
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": "smaller",
+                                                  },
+                                                  "type": "name",
+                                                },
+                                              ],
+                                              "data": {},
+                                              "type": "application",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "...",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "pivot",
+                                          },
+                                          "type": "name",
+                                        },
+                                        {
+                                          "children": [
+                                            {
+                                              "children": [
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": "self",
+                                                  },
+                                                  "type": "name",
+                                                },
+                                                {
+                                                  "children": [],
+                                                  "data": {
+                                                    "value": "bigger",
+                                                  },
+                                                  "type": "name",
+                                                },
+                                              ],
+                                              "data": {},
+                                              "type": "application",
+                                            },
+                                          ],
+                                          "data": {},
+                                          "type": "...",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": ",",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "parens",
+                                },
+                              ],
+                              "data": {},
+                              "type": "application",
+                            },
+                          ],
+                          "data": {},
+                          "type": "sequence",
+                        },
+                      ],
+                      "data": {},
+                      "type": "",
+                    },
+                    {
+                      "children": [],
+                      "data": {},
+                      "type": "implicit_placeholder",
+                    },
+                  ],
+                  "data": {},
+                  "type": "if",
+                },
+              ],
+              "data": {},
+              "type": "block",
+            },
+          ],
+          "data": {},
+          "type": "func",
+        },
+      ],
+      "data": {},
+      "type": ":=",
+    },
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "quick_sort",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": 5,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 3,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 4,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 2,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 1,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 2,
+                  },
+                  "type": "number",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy switch syntax' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 35,
+        "kind": "primary",
+        "message": "replace "switch"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use "match { ...; ... }" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy switch syntax' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "a",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": 1,
+              },
+              "type": "number",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 2,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": "match_case",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": 2,
+              },
+              "type": "number",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 3,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": "match_case",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "placeholder",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 4,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": "match_case",
+        },
+      ],
+      "data": {},
+      "type": "match",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy try-send alias' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "replace "?<-"",
+        "start": 2,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use "<-?" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy try-send alias' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "c",
+          },
+          "type": "name",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 123,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "?<-",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'legacy while do body' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "replace "do"",
+        "start": 0,
+      },
+    ],
+    "message": "legacy syntax is not supported",
+    "notes": [
+      "Use ":" instead.",
+    ],
+    "type": "INVALID_TOKEN_EXPRESSION",
+  },
+]
+`;
+
+exports[`finds all errors in example 'legacy while do body' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "true",
+          },
+          "type": "name",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 123,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "while",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'malformed call followed by dangling close' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 8,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 7,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 27,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 22,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 24,
+        "kind": "primary",
+        "message": "here",
+        "start": 24,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 37,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 36,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example 'malformed call followed by dangling close' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "send",
+              },
+              "type": "name",
+            },
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [
+                                        {
+                                          "children": [],
+                                          "data": {},
+                                          "type": "implicit_placeholder",
+                                        },
+                                        {
+                                          "children": [],
+                                          "data": {
+                                            "value": "x",
+                                          },
+                                          "type": "name",
+                                        },
+                                      ],
+                                      "data": {},
+                                      "type": "application",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": 7,
+                                      },
+                                      "type": "number",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "add",
+                                },
+                              ],
+                              "data": {},
+                              "type": "parens",
+                            },
+                          ],
+                          "data": {},
+                          "type": "minus",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "A",
+                              },
+                              "type": "name",
+                            },
+                            {
+                              "children": [
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "j",
+                                  },
+                                  "type": "name",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": "i",
+                                  },
+                                  "type": "name",
+                                },
+                              ],
+                              "data": {},
+                              "type": ",",
+                            },
+                          ],
+                          "data": {},
+                          "type": "index",
+                        },
+                      ],
+                      "data": {},
+                      "type": "/",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {},
+                              "type": "implicit_placeholder",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": 0,
+                              },
+                              "type": "number",
+                            },
+                          ],
+                          "data": {},
+                          "type": "application",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": 0.1,
+                          },
+                          "type": "number",
+                        },
+                      ],
+                      "data": {},
+                      "type": "application",
+                    },
+                  ],
+                  "data": {},
+                  "type": ",",
+                },
+              ],
+              "data": {},
+              "type": "parens",
+            },
+          ],
+          "data": {},
+          "type": "application",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'malformed call with dotted numeric suffix' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 8,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 7,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 27,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 22,
+      },
+    ],
+    "message": "Cannot apply a number as a function",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
+]
+`;
+
+exports[`finds all errors in example 'malformed call with dotted numeric suffix' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "send",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "children": [
+                                    {
+                                      "children": [],
+                                      "data": {},
+                                      "type": "implicit_placeholder",
+                                    },
+                                    {
+                                      "children": [],
+                                      "data": {
+                                        "value": "x",
+                                      },
+                                      "type": "name",
+                                    },
+                                  ],
+                                  "data": {},
+                                  "type": "application",
+                                },
+                                {
+                                  "children": [],
+                                  "data": {
+                                    "value": 7,
+                                  },
+                                  "type": "number",
+                                },
+                              ],
+                              "data": {},
+                              "type": "add",
+                            },
+                          ],
+                          "data": {},
+                          "type": "parens",
+                        },
+                      ],
+                      "data": {},
+                      "type": "minus",
+                    },
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "A",
+                          },
+                          "type": "name",
+                        },
+                        {
+                          "children": [
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "j",
+                              },
+                              "type": "name",
+                            },
+                            {
+                              "children": [],
+                              "data": {
+                                "value": "i",
+                              },
+                              "type": "name",
+                            },
+                          ],
+                          "data": {},
+                          "type": ",",
+                        },
+                      ],
+                      "data": {},
+                      "type": "index",
+                    },
+                  ],
+                  "data": {},
+                  "type": "/",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {},
+                          "type": "implicit_placeholder",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": 0,
+                          },
+                          "type": "number",
+                        },
+                      ],
+                      "data": {},
+                      "type": "application",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 0.1,
+                      },
+                      "type": "number",
+                    },
+                  ],
+                  "data": {},
+                  "type": "application",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'q + )/' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 4,
+        "kind": "primary",
+        "message": "here",
+        "start": 4,
+      },
+    ],
+    "message": "missing operand",
+    "notes": [
+      "Caused by: [END_OF_SOURCE] Unexpected end of source",
+    ],
+    "type": "MISSING_OPERAND",
+  },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 5,
+        "kind": "primary",
+        "message": "unexpected closing token",
+        "start": 4,
+      },
+    ],
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
+  },
+]
+`;
+
+exports[`finds all errors in example 'q + )/' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "q",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "/",
+        },
+      ],
+      "data": {},
+      "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`finds all errors in example 'send((1+2), 3+,4)' 1`] = `
 [
   {
@@ -1181,6 +5158,98 @@ exports[`finds all errors in example 'send((1+2), 3+,4)' 2`] = `
       ],
       "data": {},
       "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`finds all errors in example 'tuple comma and invalid spread token' 1`] = `
+[
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 2,
+        "kind": "primary",
+        "message": "Operator "," can't be used in prefix position",
+        "start": 1,
+      },
+    ],
+    "message": "infix/postfix operator in prefix position",
+    "notes": [
+      "The "," operator is an infix operator. Provide another operand to the left from it",
+    ],
+    "type": "MISPLACED_OPERATOR",
+  },
+]
+`;
+
+exports[`finds all errors in example 'tuple comma and invalid spread token' 2`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "implicit_placeholder",
+                },
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "implicit_placeholder",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": ".",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "name": "+",
+                  },
+                  "type": "atom",
+                },
+              ],
+              "data": {},
+              "type": "index",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "a",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "application",
+        },
+      ],
+      "data": {},
+      "type": "add",
     },
   ],
   "data": {},

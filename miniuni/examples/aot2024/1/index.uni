@@ -1,25 +1,29 @@
 import "std/math" as math
 import "std/iter" as { range }
 
-unzip := fn xs do
-  ((for x in xs do x[0]), (for y in xs do y[1]))
+unzip := fn xs {
+  ((for x in xs: x[0]), (for y in xs: y[1]))
+}
 
-zip := fn (xs, ys) do
-  (for i in range 0 (xs.length) do (xs[i], ys[i]))
+zip := fn (xs, ys) {
+  (for i in range 0 (xs.length): (xs[i], ys[i]))
+}
 
 sort := fn xs {
-  if xs.length == 0 do return ()
-  
+  if xs.length == 0: return ()
+
   (pivot, ...rest) := xs;
-  smaller := for x in rest do if x <  pivot do x
-  bigger  := for x in rest do if x >= pivot do x
+  smaller := for x in rest: if x < pivot: x
+  bigger := for x in rest: if x >= pivot: x
 
   (...self smaller, pivot, ...self bigger)
 };
 
 sum := fn xs {
   mut sum := 0
-  for x in xs do sum += x
+  for x in xs {
+    sum += x
+  }
   sum
 }
 
@@ -32,15 +36,15 @@ f := fn xs, target, mut low {
 
 binary_search := fn xs, target {
   fn low, high {
-    if low > high do -1
+    if low > high: -1
     else {
       mid := math.floor((low + high) / 2)
-      if xs[mid] == target do f xs target mid
+      if xs[mid] == target: f xs target mid
       else if xs[mid] < target {
-        if xs[high] == target do f xs target high
+        if xs[high] == target: f xs target high
         else self (mid + 1) (high - 1)
       } else {
-        if xs[low] == target do f xs target low
+        if xs[low] == target: f xs target low
         else self (low + 1) (mid - 1)
       }
     }
@@ -63,7 +67,7 @@ print(sum ((zip (xs, ys)).map((x, y) -> math.abs(x - y))))
 
 print(sum (xs.map(x -> {
   result := binary_search ys x
-  if result == -1 do return 0
+  if result == -1: return 0
   (low, high) := result
   (x * (high - low))
 })))

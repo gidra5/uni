@@ -27,6 +27,21 @@ const testCase = (input: string) => {
   }
 };
 
+const testCaseExpected = (input: string, expected: Tree) => {
+  const tokens = parseTokens(input);
+  const ast = parseScript(tokens);
+
+  expect(clearIds(ast)).toEqual(expected);
+
+  function clearIds(ast: Tree) {
+    if (ast.children.length > 0) {
+      ast.children.forEach(clearIds);
+    }
+    delete (ast as any).id;
+    return ast;
+  }
+};
+
 describe('advent of code 1 single file', () => {
   it('variable', () =>
     testCase(`
@@ -45,11 +60,11 @@ describe('advent of code 1 single file', () => {
 
   it('split lines', () =>
     testCase(`
-        lines := {
-          lines := split document "\\n"
-          lines = map lines (replace "\\w+" "")
-          lines = filter lines fn line do line != ""
-        }
+          lines := {
+            lines := split document "\\n"
+            lines = map lines (replace "\\w+" "")
+            lines = filter lines line -> line != ""
+          }
       `));
 
   it('parse numbers', () =>
@@ -60,7 +75,7 @@ describe('advent of code 1 single file', () => {
           while line != "" {
             if match "\d" (char_at line 0) {
               digit := number(char_at line 0)
-              if !digits[0] do digits[0] = digit
+              if !digits[0]: digits[0] = digit
               digits[1] = digit
             }
             (_, ...line) = line
@@ -86,7 +101,7 @@ describe('advent of code 1 single file', () => {
     testCase(`
         reduce := fn list, reducer, merge, initial {
           len := length list
-          if len == 0 do return initial
+          if len == 0: return initial
         
           midpoint := floor(len / 2)
           item := list[midpoint]
@@ -113,7 +128,61 @@ describe('expressions', () => {
     it('integer', () => testCase(`123`));
     it('float', () => testCase(`123.456`));
     it('string', () => testCase(`"string"`));
-    it.todo('string template', () => testCase(`"string \\(1) string"`));
+    it('string template', () =>
+      testCaseExpected(`"string \\(1) string"`, {
+        type: 'script',
+        data: {},
+        children: [
+          {
+            type: 'template',
+            data: {},
+            children: [
+              { type: 'string', data: { value: 'string ' }, children: [] },
+              { type: 'number', data: { value: 1 }, children: [] },
+              { type: 'string', data: { value: ' string' }, children: [] },
+            ],
+          },
+        ],
+      })
+    );
+    it('multiline string', () =>
+      testCaseExpected(
+        `"""
+        hello
+        world"""`,
+        {
+          type: 'script',
+          data: {},
+          children: [
+            {
+              type: 'string',
+              data: { value: 'hello\nworld' },
+              children: [],
+            },
+          ],
+        }
+      ));
+    it('multiline string template', () =>
+      testCaseExpected(
+        `"""
+        hello \\(1)
+        world"""`,
+        {
+          type: 'script',
+          data: {},
+          children: [
+            {
+              type: 'template',
+              data: {},
+              children: [
+                { type: 'string', data: { value: 'hello ' }, children: [] },
+                { type: 'number', data: { value: 1 }, children: [] },
+                { type: 'string', data: { value: '\nworld' }, children: [] },
+              ],
+            },
+          ],
+        }
+      ));
   });
 
   describe('arithmetics', () => {
@@ -130,8 +199,7 @@ describe('expressions', () => {
     it('not', () => testCase(`!123`));
     it('"and", "or" and "not" associativity', () =>
       testCase(`a and b and c or d or !e and f and g or not h or i`));
-    it('in operator', () => testCase(`:key in x and y`));
-    it.todo('in operator ts syntax', () => testCase(`$key in x and y`));
+    it('in operator', () => testCase(`$key in x and y`));
   });
 
   describe('function expressions', () => {
@@ -140,16 +208,129 @@ describe('expressions', () => {
     it('fn no parameters', () => testCase(`fn -> 123`));
     it('fn no parameters block', () => testCase(`fn { 123 }`));
     it('arrow function', () => testCase(`x -> x`));
-    it.todo('arrow function with parameter type', () =>
-      testCase(`x: number -> x`)
+    it('arrow function with parameter type', () =>
+      testCaseExpected(`x: number -> x`, {
+        type: 'script',
+        data: {},
+        children: [
+          {
+            type: 'func',
+            data: {},
+            children: [
+              {
+                type: ':',
+                data: {},
+                children: [
+                  { type: 'name', data: { value: 'x' }, children: [] },
+                  { type: 'name', data: { value: 'number' }, children: [] },
+                ],
+              },
+              { type: 'name', data: { value: 'x' }, children: [] },
+            ],
+          },
+        ],
+      })
     );
     it('fn increment', () => testCase(`fn -> line_handled_count++`));
-    it.todo('function with return type', () =>
-      testCase(`fn x, y -> number { x + y }`)
+    it('function with return type', () =>
+      testCaseExpected(`fn x, y -> number { x + y }`, {
+        type: 'script',
+        data: {},
+        children: [
+          {
+            type: 'func',
+            data: { isTopFunction: true },
+            children: [
+              {
+                type: ',',
+                data: {},
+                children: [
+                  { type: 'name', data: { value: 'x' }, children: [] },
+                  { type: 'name', data: { value: 'y' }, children: [] },
+                ],
+              },
+              { type: 'name', data: { value: 'number' }, children: [] },
+              {
+                type: 'add',
+                data: {},
+                children: [
+                  { type: 'name', data: { value: 'x' }, children: [] },
+                  { type: 'name', data: { value: 'y' }, children: [] },
+                ],
+              },
+            ],
+          },
+        ],
+      })
     );
-    it.todo(
+    it(
       'function with parameter types',
-      () => testCase(`fn (x: number, y: string) -> number { x + y }`)
+      () =>
+        testCaseExpected(`fn (x: number, y: string) -> number { x + y }`, {
+          type: 'script',
+          data: {},
+          children: [
+            {
+              type: 'func',
+              data: { isTopFunction: true },
+              children: [
+                {
+                  type: 'parens',
+                  data: {},
+                  children: [
+                    {
+                      type: ',',
+                      data: {},
+                      children: [
+                        {
+                          type: ':',
+                          data: {},
+                          children: [
+                            {
+                              type: 'name',
+                              data: { value: 'x' },
+                              children: [],
+                            },
+                            {
+                              type: 'name',
+                              data: { value: 'number' },
+                              children: [],
+                            },
+                          ],
+                        },
+                        {
+                          type: ':',
+                          data: {},
+                          children: [
+                            {
+                              type: 'name',
+                              data: { value: 'y' },
+                              children: [],
+                            },
+                            {
+                              type: 'name',
+                              data: { value: 'string' },
+                              children: [],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+                { type: 'name', data: { value: 'number' }, children: [] },
+                {
+                  type: 'add',
+                  data: {},
+                  children: [
+                    { type: 'name', data: { value: 'x' }, children: [] },
+                    { type: 'name', data: { value: 'y' }, children: [] },
+                  ],
+                },
+              ],
+            },
+          ],
+        })
     );
     it.todo('function with placeholder arg', () => testCase(`_ -> #0`));
     it.todo('function with no arg', () => testCase(`fn -> #0`));
@@ -182,31 +363,29 @@ describe('expressions', () => {
       it('methods chaining', () => testCase(`math.floor(1).multiply(2)`));
       it('function as last arg', () =>
         testCase(`open "file" file -> write file "yolo"`));
-      it.todo('block as last arg', () =>
+      it('block as last arg', () =>
         testCase(`open "file" { write "yolo" }`)
       );
       it('pipe', () => testCase(`1 |> fn x { x + 1 } |> fn y { y * 2 }`));
     });
 
     describe('delimited application', () => {
-      it.todo('delimited args', () => testCase(`f(x, y)`));
-      it.todo('named args', () => testCase(`f(x: 1, 3, y: 2)`));
-      it.todo('placeholder arg', () => testCase(`f(_, y)`));
-      it.todo('placeholder args', () => testCase(`f(_, y, _)`));
-      it.todo('spread args', () => testCase(`f(...x, y)`));
+      it('delimited args', () => testCase(`f(x, y)`));
+      it('named args', () => testCase(`f(x: 1, 3, y: 2)`));
+      it('placeholder arg', () => testCase(`f(_, y)`));
+      it('placeholder args', () => testCase(`f(_, y, _)`));
+      it('spread args', () => testCase(`f(...x, y)`));
     });
 
     describe('function forms', () => {
-      it('immediate form', () => testCase(`fn do x; y`));
+      it('immediate form', () => testCase(`fn: x; y`));
       it('block form', () => testCase(`fn { x }`));
       it('rest form', () => testCase(`fn -> x; y`));
-      it.todo('immediate form ts syntax', () => testCase(`fn: x; y`));
     });
   });
 
   describe('pattern matching', () => {
-    it('switch', () => testCase(`switch a { 1 -> 2, 2 -> 3, _ -> 4 }`));
-    it.todo('match', () => testCase(`match a { 1 -> 2; 2 -> 3; _ -> 4 }`));
+    it('match', () => testCase(`match a { 1 -> 2; 2 -> 3; _ -> 4 }`));
 
     it('in function parameters', () => testCase(`(x, y) -> x + y`));
     it('declare record pattern', () => testCase(`{ a, b } := handlers`));
@@ -219,15 +398,15 @@ describe('expressions', () => {
     it('with rest value first', () => testCase(`x is (...b, a)`));
     it('with record pattern', () => testCase(`x is { a, b }`));
     it('with record pattern rename', () => testCase(`x is { a: c, b }`));
-    it.todo('with record pattern rename ts syntax', () =>
+    it('with record pattern bind', () =>
       testCase(`x is { a @ c, b }`)
     );
     it('with record pattern key', () => testCase(`x is { [a + b]: c, b }`));
-    it.todo('with record pattern key ts syntax', () =>
+    it('with record pattern key bind', () =>
       testCase(`x is { [a + b] @ c, b }`)
     );
     it('with record pattern nested', () => testCase(`x is { a: (c, d), b }`));
-    it.todo('with record pattern nested ts syntax', () =>
+    it('with record pattern nested bind', () =>
       testCase(`x is { a @ (c, d), b }`)
     );
     it('with default value', () => testCase(`x is (b = 4, a)`));
@@ -264,37 +443,25 @@ describe('expressions', () => {
       testCase(`
         y := {
           x := 25
-          loop if x < 0 do break x else {
+          loop if x < 0: break x else {
             y := x
             x = x - 1
-            if y == 19 do continue 69
+            if y == 19: continue 69
             y
           }
         }
       `));
 
-    it('if-then', () => testCase(`if true do 123`));
-    it('if-then-else', () => testCase(`if true do 123 else 456`));
+    it('if-then', () => testCase(`if true: 123`));
+    it('if-then-else', () => testCase(`if true: 123 else 456`));
     it('if-then-elseif-then-else', () =>
-      testCase(`if true do 123 else if false do 789 else 456`));
-    it.todo('if-then ts syntax', () => testCase(`if true: 123`));
-    it.todo('if-then-else ts syntax', () =>
-      testCase(`if true: 123 else 456`)
-    );
-    it.todo(
-      'if-then-elseif-then-else ts syntax',
-      () => testCase(`if true: 123 else if false: 789 else 456`)
-    );
+      testCase(`if true: 123 else if false: 789 else 456`));
     it('sequence', () => testCase(`123; 234; 345; 456`));
     it('block sequence', () => testCase(`{ 123; 234; 345; 456 }`));
     it('parens sequence', () => testCase(`(123; 234; 345; 456)`));
     it('block', () => testCase(`{ 123 }`));
-    it('for loop', () => testCase(`for x in (1, 2, 3) do x`));
-    it('while loop', () => testCase(`while true do 123`));
-    it.todo('for loop ts syntax', () =>
-      testCase(`for x in (1, 2, 3): x`)
-    );
-    it.todo('while loop ts syntax', () => testCase(`while true: 123`));
+    it('for loop', () => testCase(`for x in (1, 2, 3): x`));
+    it('while loop', () => testCase(`while true: 123`));
     it('loop', () => testCase(`loop 123`));
     it('loop scope', () => testCase(`loop { x }`));
     it('labeled expression', () => testCase(`label::123`));
@@ -303,24 +470,33 @@ describe('expressions', () => {
     it('post increment', () => testCase(`x++`));
 
     describe('statement forms', () => {
-      it('immediate form', () => testCase(`if true do 123; 456`));
+      it('immediate form', () => testCase(`if true: 123; 456`));
       it('block form', () => testCase(`if true { 123 }`));
       it('rest form', () => testCase(`if true -> 123; 456`));
-      it.todo('immediate form ts syntax', () =>
-        testCase(`if true: 123; 456`)
-      );
     });
   });
 
   describe('concurrent programming', () => {
     it('channel send', () => testCase(`c <- 123`));
     it('channel receive', () => testCase(`<- c`));
-    it('channel try send', () => testCase(`c ?<- 123`));
+    it('channel try send', () => testCase(`c <-? 123`));
     it('channel try receive', () => testCase(`<-? c`));
-    it.todo('channel try send ts syntax', () => testCase(`c <-? 123`));
     it('try receive with assignment', () => testCase(`status := <-?numbers`));
-    it.todo('superposition (multiset product) value', () =>
-      testCase(`123 & 456`)
+    it('superposition (multiset product) value', () =>
+      testCaseExpected(`123 & 456`, {
+        type: 'script',
+        data: {},
+        children: [
+          {
+            type: 'superposition',
+            data: {},
+            children: [
+              { type: 'number', data: { value: 123 }, children: [] },
+              { type: 'number', data: { value: 456 }, children: [] },
+            ],
+          },
+        ],
+      })
     );
     it('parallel value', () => testCase(`123 | 456`));
     it('prefix parallel with code after', () =>
@@ -338,13 +514,12 @@ describe('expressions', () => {
     it('tuple', () => testCase(`list, reducer, merge, initial`));
     it('record single', () => testCase(`a: 1`));
     it('record', () => testCase(`a: 1, b: 2`));
-    it.todo('record single ts syntax', () => testCase(`record { a: 1 }`));
-    it.todo('record ts syntax', () => testCase(`record { a: 1, b: 2 }`));
-    it.todo('record dynamic', () => testCase(`record { ["a"]: 1, b: 2 }`));
-    it('tuple with single item (atom)', () => testCase(`(:a,)`));
+    it('record single ts syntax', () => testCase(`record { a: 1 }`));
+    it('record ts syntax', () => testCase(`record { a: 1, b: 2 }`));
+    it('record dynamic', () => testCase(`record { ["a"]: 1, b: 2 }`));
+    it('tuple with single item (atom)', () => testCase(`($a,)`));
     it('(-(2+7)/A,j, i, 127.0 )', () => testCase(`(-(2+7)/A,j, i, 127.0 )`));
-    it('atom (global symbol)', () => testCase(`:atom`));
-    it.todo('atom (global symbol) ts syntax', () => testCase(`$atom`));
+    it('atom (global symbol)', () => testCase(`$atom`));
     it('dictionary', () => testCase(`[1]: 2, [3]: 4`));
     it('map without braces', () => testCase(`1+2: 3, 4+5: 6`));
     it('period operator', () => testCase(`math.floor`));
@@ -354,22 +529,17 @@ describe('expressions', () => {
   });
 
   describe('effect handlers', () => {
-    it('inject', () => testCase(`inject a: 1, b: 2 { 1 }`));
-    it('mask', () => testCase(`mask "a", "b" { 1 }`));
-    it('without', () => testCase(`without "a", "b" { 1 }`));
-    it.todo('inject ts syntax', () =>
-      testCase(`inject record { a: 1, b: 2 } { 1 }`)
-    );
-    it.todo('mask ts syntax', () => testCase(`mask $a, $b { 1 }`));
-    it.todo('without ts syntax', () => testCase(`without $a, $b { 1 }`));
-    it.todo('without empty parens', () => testCase(`without () {}`));
+    it('inject', () => testCase(`inject record { a: 1, b: 2 } { 1 }`));
+    it('mask', () => testCase(`mask $a, $b { 1 }`));
+    it('without', () => testCase(`without $a, $b { 1 }`));
+    it('without empty parens', () => testCase(`without () {}`));
     it('complex', () =>
       testCase(`
-        inject a: 1, b: 2 {
+        inject record { a: 1, b: 2 } {
           { a, b } := handlers
-          inject a: a+1, b: b+2 {
-            mask "a" {
-              without "b" {
+          inject record { a: a+1, b: b+2 } {
+            mask $a {
+              without $b {
                 { a } := handlers
                 a + 1
               }
@@ -410,10 +580,7 @@ describe('programs', () => {
 });
 
 describe('newline handling', () => {
-  it('for loop newline', () => testCase(`for x in 1, 2, 3 do\n x`));
-  it.todo('for loop newline ts syntax', () =>
-    testCase(`for x in 1, 2, 3:\n x`)
-  );
+  it('for loop newline', () => testCase(`for x in 1, 2, 3:\n x`));
   it('parallel parens', () => testCase(`(\n| 1\n| 2\n)`));
   it('parallel', () => testCase(`| 1\n| 2`));
   it('chaining', () => testCase(`a\n.b`));
@@ -422,27 +589,13 @@ describe('newline handling', () => {
   it('prefix', () => testCase(`!\na`));
   it('infix-prefix', () => testCase(`b :=\n !\na`));
   it('infix-infix', () => testCase(`b +\nc +\nd`));
-  it('if else separate lines', () => testCase(`if a do\n 1\n else\n 2`));
-  it.todo('if else separate lines ts syntax', () =>
-    testCase(`if a:\n 1\n else\n 2`)
-  );
-  it('if-then newline', () => testCase(`if true do\n 123`));
-  it('if-then newline-else', () => testCase(`if true do\n 123 else 456`));
+  it('if else separate lines', () => testCase(`if a:\n 1\n else\n 2`));
+  it('if-then newline', () => testCase(`if true:\n 123`));
+  it('if-then newline-else', () => testCase(`if true:\n 123 else 456`));
   it('if-then newline-else newline', () =>
-    testCase(`if true do\n 123 else\n 456`));
-  it.todo('if-then newline ts syntax', () => testCase(`if true:\n 123`));
-  it.todo('if-then newline-else ts syntax', () =>
-    testCase(`if true:\n 123 else 456`)
-  );
-  it.todo(
-    'if-then newline-else newline ts syntax',
-    () => testCase(`if true:\n 123 else\n 456`)
-  );
-  it('if-then post newline', () => testCase(`if true do 123\nelse 456`));
+    testCase(`if true:\n 123 else\n 456`));
+  it('if-then post newline', () => testCase(`if true: 123\nelse 456`));
   it('if-then post newline block', () => testCase(`if true { 123 }\nelse 456`));
-  it.todo('if-then post newline ts syntax', () =>
-    testCase(`if true: 123\nelse 456`)
-  );
   it('block newline in the middle', () => testCase(`{ a := 1\n b := 2 }`));
   it('block newline at the end', () => testCase(`{ a := 1\n b := 2\n }`));
   it('block newline at the beginning', () => testCase(`{\n a := 1\n b := 2 }`));
@@ -451,10 +604,7 @@ describe('newline handling', () => {
     testCase(`{ a := 1;\n b := 2;\n }`));
   it('newline at the end', () => testCase(`1\n`));
   it('semicolon-newline at the end', () => testCase(`1;\n`));
-  it('empty switch with newline', () => testCase(`switch a { \n }`));
-  it.todo('empty switch with newline ts syntax', () =>
-    testCase(`match a { \n }`)
-  );
+  it('empty match with newline', () => testCase(`match a { \n }`));
   // it.todo('application-newline-increment', () => testCase(`f a\n ++b`));
   it('pipe', () => testCase(`1 \n|> fn x { x + 1 } \n|> fn y { y * 2 }`));
 });

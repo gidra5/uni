@@ -38,8 +38,8 @@ const timeoutM = memoize(() => {
   const timeoutSource = `
     import "std/concurrency" as { some, wait }
     fn ms, f {
-      fst := async { v := f(); (:ok, v) }
-      snd := async { wait ms; (:error, :timeout) }
+      fst := async { v := f(); ($ok, v) }
+      snd := async { wait ms; ($error, $timeout) }
       some(fst, snd)
     }
   `;
@@ -99,11 +99,11 @@ const eventM = memoize(() => {
       async event::loop {
         value := {
           value, status := <-? events
-          if status == :closed do event.break ()
-          if status == :empty do <- events
+          if status == $closed: event.break ()
+          if status == $empty: <- events
           else value
         }
-        for listener in subscribed do listener value
+        for listener in subscribed: listener value
       }
 
       subscribe := fn listener {
@@ -120,8 +120,8 @@ const eventM = memoize(() => {
             unsub()
           }
         },
-        emit: fn value do async { events <- value },
-        close: fn do close events,
+        emit: value -> async { events <- value },
+        close: fn: close events,
         status: fn { _, status := <-? events; status },
       )
     }
@@ -147,11 +147,11 @@ const taskM = memoize(() => {
       async event::loop {
         value := {
           value, status := <-? events
-          if status == :closed do event.break ()
-          if status == :empty do <- events
+          if status == $closed: event.break ()
+          if status == $empty: <- events
           else value
         }
-        for listener in subscribed do listener value
+        for listener in subscribed: listener value
       }
 
       subscribe := fn listener {
@@ -169,7 +169,7 @@ const taskM = memoize(() => {
           }
         },
         emit: fn value { events <- value },
-        close: fn do close events
+        close: fn: close events
       )
     }
 
@@ -184,9 +184,9 @@ const taskM = memoize(() => {
       }
 
       async {
-        switch try { f() } {
-          :ok, v -> cell <- v,
-          :error, _ -> cancel()
+        match try { f() } {
+          $ok, v -> cell <- v;
+          $error, _ -> cancel()
         }
       }
 
@@ -197,7 +197,7 @@ const taskM = memoize(() => {
         },
         await: fn {
           v, status := <-? cell
-          if status == :closed do throw "task cancelled" 
+          if status == $closed: throw "task cancelled" 
           cell <- v
           v
         },
@@ -227,11 +227,11 @@ const signalM = memoize(() => {
       async event::loop {
         value := {
           value, status := <-? events
-          if status == :closed do event.break ()
-          if status == :empty do <- events
+          if status == $closed: event.break ()
+          if status == $empty: <- events
           else value
         }
-        for listener in subscribed do listener value
+        for listener in subscribed: listener value
       }
 
       subscribe := fn listener {
@@ -248,8 +248,8 @@ const signalM = memoize(() => {
             unsub()
           }
         },
-        emit: fn value do async { events <- value },
-        close: fn do close events,
+        emit: value -> async { events <- value },
+        close: fn: close events,
         status: fn { _, status := <-? events; status },
       )
     }
@@ -260,11 +260,11 @@ const signalM = memoize(() => {
 
       (
         get: fn {
-          handle (:signal_get) () signal_event.subscribe
+          handle ($signal_get) () signal_event.subscribe
           signal_cell.get
         },
         set: fn value {
-          signal_cell.update fn do value
+          signal_cell.update fn: value
           signal_event.emit value
         },
       )
@@ -289,7 +289,7 @@ const signalDerivedM = memoize(() => {
         subscribe ->
         handle signal_get: fn {} ->
         next := f()
-        if s.get() != next do s.set next
+        if s.get() != next: s.set next
       }
       
       s := signal handle signal_get: handler { f() }
@@ -322,7 +322,7 @@ const coroutineM = memoize(() => {
 
       (
         next: next,
-        close: fn do close stream
+        close: fn: close stream
       )
     }
   `;
@@ -344,7 +344,7 @@ const genM = memoize(() => {
       coroutine := coroutine gen
 
       (
-        next: fn do coroutine.next(),
+        next: fn: coroutine.next(),
         close: coroutine.close
       )
     }

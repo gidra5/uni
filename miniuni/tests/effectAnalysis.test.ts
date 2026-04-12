@@ -157,7 +157,7 @@ type Alias = {
   name: string;
 };
 
-const directEmitSource = (effect: string) => `handle (:${effect}) ()`;
+const directEmitSource = (effect: string) => `handle ($${effect}) ()`;
 const aliasCallSource = (alias: Alias) => `${alias.name} ()`;
 
 const effectProgramArbitrary = fc.memo<[Alias[]], string>((depth) => {
@@ -178,10 +178,10 @@ const effectProgramArbitrary = fc.memo<[Alias[]], string>((depth) => {
       aliasEmitArb,
       fc
         .tuple(effectNameArbitrary, effectProgramArbitrary(depth - 1)(aliases))
-        .map(([effect, body]) => `inject ${effect}: 1 { ${body} }`),
+        .map(([effect, body]) => `inject record { ${effect}: 1 } { ${body} }`),
       fc
         .tuple(effectNameArbitrary, effectProgramArbitrary(depth - 1)(aliases))
-        .map(([effect, body]) => `mask :${effect} { ${body} }`),
+        .map(([effect, body]) => `mask $${effect} { ${body} }`),
       fc
         .tuple(
           effectProgramArbitrary(depth - 1)(aliases),
@@ -193,7 +193,7 @@ const effectProgramArbitrary = fc.memo<[Alias[]], string>((depth) => {
         .chain(([effect, suffix]) => {
           const alias = { effect, name: `h_${depth}_${suffix}` };
           return effectProgramArbitrary(depth - 1)([alias, ...aliases]).map(
-            (body) => `${alias.name} := :${effect} |> handle; ${body}`
+            (body) => `${alias.name} := $${effect} |> handle; ${body}`
           );
         })
     );
@@ -207,8 +207,8 @@ beforeEach(() => {
 describe('effect inference', () => {
   it('infers inject and direct handle emission', () => {
     const { lowered, analysis } = analyzeScript(`
-      inject a: 1 {
-        handle (:a) ()
+      inject record { a: 1 } {
+        handle ($a) ()
       }
     `);
     const root = getSummary(analysis, lowered);
@@ -222,9 +222,9 @@ describe('effect inference', () => {
 
   it('infers mask re-exposes handled effects', () => {
     const { lowered, analysis } = analyzeScript(`
-      inject a: 1 {
-        mask :a {
-          handle (:a) ()
+      inject record { a: 1 } {
+        mask $a {
+          handle ($a) ()
         }
       }
     `);
@@ -238,9 +238,9 @@ describe('effect inference', () => {
 
   it('infers without blocks escaped effects before outer handlers see them', () => {
     const { lowered, analysis } = analyzeScript(`
-      inject a: 1 {
-        without :a {
-          handle (:a) ()
+      inject record { a: 1 } {
+        without $a {
+          handle ($a) ()
         }
       }
     `);
@@ -253,7 +253,7 @@ describe('effect inference', () => {
 
   it('uses resolved handle aliases instead of local textual guessing', () => {
     const { lowered, analysis } = analyzeScript(`
-      decide := :decide |> handle
+      decide := $decide |> handle
       decide ()
     `);
     const root = getSummary(analysis, lowered);
@@ -263,7 +263,7 @@ describe('effect inference', () => {
 
   it('uses resolved injected handler aliases', () => {
     const { lowered, analysis } = analyzeScript(`
-      decide := :decide |> handle
+      decide := $decide |> handle
       _handler := decide: handler fn (callback, value) { callback(value) }
       inject _handler {
         decide ()
@@ -307,7 +307,7 @@ describe('effect inference soundness', () => {
 
   it('soundness harness records direct emitted effect at runtime', async () => {
     const { lowered, traceSummary } = await evaluateWithTrace(`
-      handle (:a) ()
+      handle ($a) ()
     `);
     const rootSummary = traceSummary.get(lowered.id);
     assert(rootSummary, 'missing runtime root summary');
@@ -316,7 +316,7 @@ describe('effect inference soundness', () => {
   });
 
   it('direct handle runtime trace stays within inferred sets', async () => {
-    const input = `handle (:a) ()`;
+    const input = `handle ($a) ()`;
     const { lowered } = lowerScript(input);
     const symbols = resolveSymbols(lowered);
     const analysis = inferEffects(lowered, symbols);
@@ -330,7 +330,7 @@ describe('effect inference soundness', () => {
   });
 
   it('alias emission before later inject stays within inferred sets', async () => {
-    const input = `{ h := :a |> handle; h (); inject a: 1 { handle (:a) () } }`;
+    const input = `{ h := $a |> handle; h (); inject record { a: 1 } { handle ($a) () } }`;
     const { lowered, fileId, file } = lowerScript(input);
     const symbols = resolveSymbols(lowered);
     const analysis = inferEffects(lowered, symbols);

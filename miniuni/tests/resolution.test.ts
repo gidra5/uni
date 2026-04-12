@@ -962,7 +962,7 @@ describe('effect pipeline alpha-renaming', () => {
     { numRuns: 32 }
   )('effect inference stays stable under local alpha-renaming', ([alias, handler, callback, value]) => {
     const original = `
-      h := :a |> handle
+      h := $a |> handle
       my_handler := h: handler fn (cb, v) { cb(v) }
       inject my_handler {
         result := h()
@@ -970,7 +970,7 @@ describe('effect pipeline alpha-renaming', () => {
       }
     `;
     const renamed = `
-      ${alias} := :a |> handle
+      ${alias} := $a |> handle
       ${handler} := ${alias}: handler fn (${callback}, ${value}) { ${callback}(${value}) }
       inject ${handler} {
         result := ${alias}()

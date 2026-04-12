@@ -14,8 +14,8 @@ beforeEach(() => {
   register(Injectable.ASTNodePositionMap, new Map());
 });
 
-const testCase = (input, _?, _it: any = it) =>
-  _it(`finds all errors in example '${input}'`, () => {
+const testCase = (input: string, name = input) =>
+  it(`finds all errors in example '${name}'`, () => {
     const fileId = addFile('<test>', input);
     const tokens = parseTokens(input);
     const ast = parseScript(tokens);
@@ -39,15 +39,15 @@ const testCase = (input, _?, _it: any = it) =>
 
 testCase(')');
 testCase('(');
-it.todo('single open parens with number', () => testCase('(1'));
+testCase('(1');
 testCase('}');
 testCase('{');
 testCase(']');
 testCase('[');
 testCase('({ 1 )');
-it.todo('unclosed indexing inside parens', () => testCase('(x[1 )'));
+testCase('(x[1 )');
 testCase('{ (1 }');
-it.todo('unclosed indexing inside braces', () => testCase('{ x[1 }'));
+testCase('{ x[1 }');
 testCase('x[(1]');
 testCase('x[{ 1 ]');
 testCase('1 2');
@@ -63,146 +63,68 @@ testCase('1 + (2 + 3');
 testCase('1 * (5/3) (*4');
 testCase('send((1+2), 3+,4)');
 testCase('!');
-it.todo('add add no middle operand', () => testCase('1 + + 2'));
-it.todo('string template nested string', () => testCase('"\\(")"'));
-it.todo('f + !', () => testCase('f + !'));
-it.todo('unclosed string newline', () => testCase('"uwu\n 1'));
-it.todo('unclosed string template', () => testCase('"uwu\\(\n 1'));
-it.todo('string template missing quote', () => testCase('"uwu\\()\n 1'));
-it.todo('multiline string template missing quote', () =>
-  testCase('"""\nuwu\\()\n 1')
+testCase('1 + + 2');
+testCase('"\\(")"');
+testCase('f + !');
+testCase('"uwu\n 1');
+testCase('"uwu\\(\n 1');
+testCase('"uwu\\()\n 1');
+testCase('"""\nuwu\\()\n 1');
+testCase('1 + (2 + 3))');
+testCase('1 + (2 + 3)) +');
+testCase('q + )/');
+testCase(' - )/q + )/');
+testCase(
+  `
+    quick_sort := xs -> {
+      if xs == ()
+        return ()
+
+      (pivot, ...rest) := xs
+      smaller := for x in rest: if x < pivot: x
+      bigger := for x in rest: if x >= pivot: x
+      return (...self smaller, pivot, ...self bigger)
+    }
+
+    quick_sort (5,3,4,2,1,2)
+  `,
+  'legacy quick_sort bodies'
 );
-it.todo('single closing parens after complete expression', () =>
-  testCase('1 + (2 + 3))')
+testCase(
+  `
+    bubble_sort := fn mut list -> {
+      for i in range 0 list.length
+      for j in range 0 (list.length - i - 1)
+      if list[j] > list[j+1]
+        list[j], list[j+1] = list[j+1], list[j]
+      return list
+    }
+
+    bubble_sort (5,3,4,2,1,2)
+  `,
+  'legacy bubble_sort bodies'
 );
-it.todo(
-  'single closing parens after complete expression and operator',
-  () => testCase('1 + (2 + 3)) +')
+testCase(' q + )/', 'leading whitespace before unexpected close');
+testCase(
+  'send(-(2x+7)/A[j, i], 127.0.0.1)',
+  'malformed call with dotted numeric suffix'
 );
-it.todo('single closing parens after infix expression', () =>
-  testCase('q + )/')
+testCase(
+  'send(-(2x+7)/A[j, i], 127.0.0.1 ) + )/',
+  'malformed call followed by dangling close'
 );
-it.todo('single closing parens after unary expression', () =>
-  testCase(' - )/q + )/')
+testCase('1 - 1)*1', 'dangling close after arithmetic');
+testCase('1 - 1)*1+', 'dangling close then missing rhs');
+testCase(
+  '(2x^2-5x+7)-(-i)+ (j++)/0 - )(*f)(2, 7-x, )/q + send(-(2x+7)/A[j, i], 127.0.0.1 ) + )/',
+  'compound malformed arithmetic and call expression'
 );
-// testCase(
-//   `
-//     quick_sort := xs -> {
-//       if xs == ()
-//         return ()
+testCase(
+  '(2^2-5x+7)-(-i)+ (j)/0 - 1)*(1*f)+(27-x, )/q + send(-(2+7)/A,[j, i, 127.0.1 ) + 1)/1',
+  'compound malformed indexing and tuple expression'
+);
+testCase('(,) + .. + a', 'tuple comma and invalid spread token');
 
-//       (pivot, ...rest) := xs
-//       smaller := for x in rest: if x < pivot: x
-//       bigger := for x in rest: if x >= pivot: x
-//       return (...self smaller, pivot, ...self bigger)
-//     }
-
-//     quick_sort (5,3,4,2,1,2)
-//   `,
-//   [],
-//   it.todo
-// );
-// testCase(
-//   `
-//     bubble_sort := fn mut list -> {
-//       for i in range 0 list.length
-//       for j in range 0 (list.length - i - 1)
-//       if list[j] > list[j+1]
-//         list[j], list[j+1] = list[j+1], list[j]
-//       return list
-//     }
-
-//     bubble_sort (5,3,4,2,1,2)
-//   `,
-//   [],
-//   it.todo
-// );
-
-// testCase(
-//   '1 + (2 + 3))',
-//   [
-//     {
-//       message: 'unbalanced parens',
-//       cause: [],
-//       pos: { start: 7, end: 8 },
-//     },
-//   ],
-//   it.todo
-// );
-
-// testCase(
-//   '1 + (2 + 3)) +',
-//   [
-//     {
-//       message: 'unbalanced parens',
-//       cause: [],
-//       pos: { start: 7, end: 8 },
-//     },
-//     {
-//       message: 'missing operand',
-//       cause: [
-//         {
-//           message: 'end of tokens',
-//           cause: [],
-//           pos: { start: 9, end: 9 },
-//         },
-//       ],
-//       pos: { start: 8, end: 9 },
-//     },
-//   ],
-//   it.todo
-// );
-
-// testCase(
-//   ' q + )/',
-//   [
-//     {
-//       message: 'unexpected closing parenthesis, expected value',
-//       cause: [],
-//       pos: { start: 2, end: 3 },
-//     },
-//     {
-//       message: 'missing operand',
-//       cause: [
-//         {
-//           message: 'end of tokens',
-//           cause: [],
-//           pos: { start: 4, end: 4 },
-//         },
-//       ],
-//       pos: { start: 3, end: 4 },
-//     },
-//   ],
-//   it.todo
-// );
-
-// testCase(
-//   ' - )/q + )/',
-//   [
-//     {
-//       message: 'unexpected closing parenthesis, expected value',
-//       cause: [],
-//       pos: { start: 1, end: 2 },
-//     },
-//     {
-//       message: 'unexpected closing parenthesis, expected value',
-//       cause: [],
-//       pos: { start: 5, end: 6 },
-//     },
-//     {
-//       message: 'missing operand',
-//       cause: [
-//         {
-//           message: 'end of tokens',
-//           cause: [],
-//           pos: { start: 7, end: 7 },
-//         },
-//       ],
-//       pos: { start: 6, end: 7 },
-//     },
-//   ],
-//   it.todo
-// );
 
 // testCase(
 //   'send(-(2x+7)/A[j, i], 127.0.0.1)',

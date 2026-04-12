@@ -1,0 +1,2 @@
+- [x] implement commented test cases for errors. Make sure all generate correct errors
+- [x] cleanup old syntax and replace with ts syntax. Cleanup parser so that we dont support legacy syntax anymore.

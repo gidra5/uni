@@ -1625,9 +1625,7 @@ exports[`advent of code 1 single file > split lines 1`] = `
                               "type": "!=",
                             },
                           ],
-                          "data": {
-                            "isTopFunction": true,
-                          },
+                          "data": {},
                           "type": "func",
                         },
                       ],
@@ -3207,6 +3205,67 @@ exports[`expressions > data structures > record 1`] = `
 }
 `;
 
+exports[`expressions > data structures > record dynamic 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "a",
+                  },
+                  "type": "string",
+                },
+              ],
+              "data": {},
+              "type": "square_brackets",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 1,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": ":",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "b",
+              },
+              "type": "name",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 2,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": ":",
+        },
+      ],
+      "data": {},
+      "type": ",",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`expressions > data structures > record single 1`] = `
 {
   "children": [
@@ -3229,6 +3288,90 @@ exports[`expressions > data structures > record single 1`] = `
       ],
       "data": {},
       "type": ":",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > data structures > record single ts syntax 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "a",
+          },
+          "type": "name",
+        },
+        {
+          "children": [],
+          "data": {
+            "value": 1,
+          },
+          "type": "number",
+        },
+      ],
+      "data": {},
+      "type": ":",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > data structures > record ts syntax 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "a",
+              },
+              "type": "name",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 1,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": ":",
+        },
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "b",
+              },
+              "type": "name",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": 2,
+              },
+              "type": "number",
+            },
+          ],
+          "data": {},
+          "type": ":",
+        },
+      ],
+      "data": {},
+      "type": ",",
     },
   ],
   "data": {},
@@ -3492,18 +3635,18 @@ exports[`expressions > effect handlers > complex 1`] = `
                     {
                       "children": [],
                       "data": {
-                        "value": "a",
+                        "name": "a",
                       },
-                      "type": "string",
+                      "type": "atom",
                     },
                     {
                       "children": [
                         {
                           "children": [],
                           "data": {
-                            "value": "b",
+                            "name": "b",
                           },
-                          "type": "string",
+                          "type": "atom",
                         },
                         {
                           "children": [
@@ -3661,16 +3804,16 @@ exports[`expressions > effect handlers > mask 1`] = `
             {
               "children": [],
               "data": {
-                "value": "a",
+                "name": "a",
               },
-              "type": "string",
+              "type": "atom",
             },
             {
               "children": [],
               "data": {
-                "value": "b",
+                "name": "b",
               },
-              "type": "string",
+              "type": "atom",
             },
           ],
           "data": {},
@@ -3703,16 +3846,16 @@ exports[`expressions > effect handlers > without 1`] = `
             {
               "children": [],
               "data": {
-                "value": "a",
+                "name": "a",
               },
-              "type": "string",
+              "type": "atom",
             },
             {
               "children": [],
               "data": {
-                "value": "b",
+                "name": "b",
               },
-              "type": "string",
+              "type": "atom",
             },
           ],
           "data": {},
@@ -3724,6 +3867,37 @@ exports[`expressions > effect handlers > without 1`] = `
             "value": 1,
           },
           "type": "number",
+        },
+      ],
+      "data": {},
+      "type": "without",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > effect handlers > without empty parens 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {},
+              "type": "implicit_placeholder",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+        {
+          "children": [],
+          "data": {},
+          "type": "implicit_placeholder",
         },
       ],
       "data": {},
@@ -4039,6 +4213,67 @@ exports[`expressions > function expressions > application > a + send 1 + 2 1`] =
       ],
       "data": {},
       "type": "add",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > function expressions > application > block as last arg 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [],
+              "data": {
+                "value": "open",
+              },
+              "type": "name",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "file",
+              },
+              "type": "string",
+            },
+          ],
+          "data": {},
+          "type": "application",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "write",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "yolo",
+                  },
+                  "type": "string",
+                },
+              ],
+              "data": {},
+              "type": "application",
+            },
+          ],
+          "data": {},
+          "type": "block",
+        },
+      ],
+      "data": {},
+      "type": "application",
     },
   ],
   "data": {},
@@ -4720,6 +4955,286 @@ exports[`expressions > function expressions > arrow function 1`] = `
 }
 `;
 
+exports[`expressions > function expressions > delimited application > delimited args 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "x",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "y",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > function expressions > delimited application > named args 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "x",
+                      },
+                      "type": "name",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 1,
+                      },
+                      "type": "number",
+                    },
+                  ],
+                  "data": {},
+                  "type": ":",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": 3,
+                  },
+                  "type": "number",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "y",
+                      },
+                      "type": "name",
+                    },
+                    {
+                      "children": [],
+                      "data": {
+                        "value": 2,
+                      },
+                      "type": "number",
+                    },
+                  ],
+                  "data": {},
+                  "type": ":",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > function expressions > delimited application > placeholder arg 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "placeholder",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "y",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > function expressions > delimited application > placeholder args 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "placeholder",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "y",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [],
+                  "data": {},
+                  "type": "placeholder",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > function expressions > delimited application > spread args 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "f",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "data": {
+                        "value": "x",
+                      },
+                      "type": "name",
+                    },
+                  ],
+                  "data": {},
+                  "type": "...",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "y",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": ",",
+            },
+          ],
+          "data": {},
+          "type": "parens",
+        },
+      ],
+      "data": {},
+      "type": "application",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`expressions > function expressions > fn increment 1`] = `
 {
   "children": [
@@ -5224,7 +5739,7 @@ exports[`expressions > pattern matching > in function parameters 1`] = `
 }
 `;
 
-exports[`expressions > pattern matching > switch 1`] = `
+exports[`expressions > pattern matching > match 1`] = `
 {
   "children": [
     {
@@ -5974,6 +6489,61 @@ exports[`expressions > pattern matching > with record pattern 1`] = `
 }
 `;
 
+exports[`expressions > pattern matching > with record pattern bind 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "a",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "c",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": "@",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "b",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "object",
+        },
+      ],
+      "data": {},
+      "type": "is",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`expressions > pattern matching > with record pattern key 1`] = `
 {
   "children": [
@@ -6048,6 +6618,80 @@ exports[`expressions > pattern matching > with record pattern key 1`] = `
 }
 `;
 
+exports[`expressions > pattern matching > with record pattern key bind 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "a",
+                          },
+                          "type": "name",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "b",
+                          },
+                          "type": "name",
+                        },
+                      ],
+                      "data": {},
+                      "type": "add",
+                    },
+                  ],
+                  "data": {},
+                  "type": "square_brackets",
+                },
+                {
+                  "children": [],
+                  "data": {
+                    "value": "c",
+                  },
+                  "type": "name",
+                },
+              ],
+              "data": {},
+              "type": "@",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "b",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "object",
+        },
+      ],
+      "data": {},
+      "type": "is",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
 exports[`expressions > pattern matching > with record pattern nested 1`] = `
 {
   "children": [
@@ -6100,6 +6744,80 @@ exports[`expressions > pattern matching > with record pattern nested 1`] = `
               ],
               "data": {},
               "type": ":",
+            },
+            {
+              "children": [],
+              "data": {
+                "value": "b",
+              },
+              "type": "name",
+            },
+          ],
+          "data": {},
+          "type": "object",
+        },
+      ],
+      "data": {},
+      "type": "is",
+    },
+  ],
+  "data": {},
+  "type": "script",
+}
+`;
+
+exports[`expressions > pattern matching > with record pattern nested bind 1`] = `
+{
+  "children": [
+    {
+      "children": [
+        {
+          "children": [],
+          "data": {
+            "value": "x",
+          },
+          "type": "name",
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "data": {
+                    "value": "a",
+                  },
+                  "type": "name",
+                },
+                {
+                  "children": [
+                    {
+                      "children": [
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "c",
+                          },
+                          "type": "name",
+                        },
+                        {
+                          "children": [],
+                          "data": {
+                            "value": "d",
+                          },
+                          "type": "name",
+                        },
+                      ],
+                      "data": {},
+                      "type": ",",
+                    },
+                  ],
+                  "data": {},
+                  "type": "parens",
+                },
+              ],
+              "data": {},
+              "type": "@",
             },
             {
               "children": [],
@@ -7628,7 +8346,7 @@ exports[`newline handling > chaining 1`] = `
 }
 `;
 
-exports[`newline handling > empty switch with newline 1`] = `
+exports[`newline handling > empty match with newline 1`] = `
 {
   "children": [
     {

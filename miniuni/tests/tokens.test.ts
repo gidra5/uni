@@ -13,6 +13,32 @@ const stringInsidesArb = anyStringArb.filter(
   (s) => !s.includes('\\') && !s.includes('"')
 );
 
+const stripPositionsDeep = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(stripPositionsDeep);
+  if (value && typeof value === 'object') {
+    const {
+      start: _start,
+      end: _end,
+      ...rest
+    } = value as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(rest)
+        .map(([key, inner]) => [key, stripPositionsDeep(inner)] as const)
+        .filter(([key, inner]) => {
+          if (key !== 'position') return true;
+          return !(
+            inner &&
+            typeof inner === 'object' &&
+            !Array.isArray(inner) &&
+            Object.keys(inner as Record<string, unknown>).length === 0
+          );
+        })
+    );
+  }
+
+  return value;
+};
+
 test.prop([stringInsidesArb])('parseToken - string token', (value) => {
   const src = `"${value}"`;
   const startIndex = 0;
@@ -261,6 +287,70 @@ test('parseTokens', () => {
   expect(tokens).toMatchSnapshot();
 });
 
+test('parseTokens - string template', () => {
+  const tokens = parseTokens(`"hello \\(1 + 2) world"`);
+
+  expect(stripPositionsDeep(tokens)).toEqual([
+    {
+      type: 'template',
+      src: `"hello \\(1 + 2) world"`,
+      parts: [
+        { type: 'string', value: 'hello ' },
+        {
+          type: 'expr',
+          tokens: [
+            { type: 'number', src: '1', value: 1 },
+            { type: 'identifier', src: '+' },
+            { type: 'number', src: '2', value: 2 },
+          ],
+        },
+        { type: 'string', value: ' world' },
+      ],
+    },
+  ]);
+});
+
+test('parseTokens - multiline string', () => {
+  const src = `"""
+    hello
+    world"""`;
+  const tokens = parseTokens(src);
+
+  expect(stripPositionsDeep(tokens)).toEqual([
+    {
+      type: 'string',
+      src,
+      value: 'hello\nworld',
+    },
+  ]);
+});
+
+test('parseTokens - multiline string template', () => {
+  const src = `"""
+    hello \\(1 + 2)
+    world"""`;
+  const tokens = parseTokens(src);
+
+  expect(stripPositionsDeep(tokens)).toEqual([
+    {
+      type: 'template',
+      src,
+      parts: [
+        { type: 'string', value: 'hello ' },
+        {
+          type: 'expr',
+          tokens: [
+            { type: 'number', src: '1', value: 1 },
+            { type: 'identifier', src: '+' },
+            { type: 'number', src: '2', value: 2 },
+          ],
+        },
+        { type: 'string', value: '\nworld' },
+      ],
+    },
+  ]);
+});
+
 it.prop([anyStringArb])('parseTokens never throws', (src) => {
   expect(() => parseTokens(src)).not.toThrow();
 });
@@ -319,13 +409,95 @@ describe('ts parity TODOs', () => {
     test.todo('unclosed string token escape');
     test.todo('string token with newline escape');
     test.todo('unclosed string token before newline');
-    test.todo('multiline strings');
+    test('multiline strings', () => {
+      const src = `"""
+          hello
+          world"""`;
+      const [index, token] = parseToken(src, 0);
+
+      expect(index).toBe(src.length);
+      expect(stripPositionsDeep(token)).toEqual({
+        type: 'string',
+        src,
+        value: 'hello\nworld',
+      });
+    });
+  });
+
+  describe('template token', () => {
+    test('string template', () => {
+      const src = `"hello \\(1 + 2) world"`;
+      const [index, token] = parseToken(src, 0);
+
+      expect(index).toBe(src.length);
+      expect(stripPositionsDeep(token)).toEqual({
+        type: 'template',
+        src,
+        parts: [
+          { type: 'string', value: 'hello ' },
+          {
+            type: 'expr',
+            tokens: [
+              { type: 'number', src: '1', value: 1 },
+              { type: 'identifier', src: '+' },
+              { type: 'number', src: '2', value: 2 },
+            ],
+          },
+          { type: 'string', value: ' world' },
+        ],
+      });
+    });
+
+    test('multiline string template', () => {
+      const src = `"""
+          hello \\(1 + 2)
+          world"""`;
+      const [index, token] = parseToken(src, 0);
+
+      expect(index).toBe(src.length);
+      expect(stripPositionsDeep(token)).toEqual({
+        type: 'template',
+        src,
+        parts: [
+          { type: 'string', value: 'hello ' },
+          {
+            type: 'expr',
+            tokens: [
+              { type: 'number', src: '1', value: 1 },
+              { type: 'identifier', src: '+' },
+              { type: 'number', src: '2', value: 2 },
+            ],
+          },
+          { type: 'string', value: '\nworld' },
+        ],
+      });
+    });
   });
 
   describe('number token', () => {
-    test.todo('hex literals with error');
-    test.todo('octal literals with error');
-    test.todo('binary literals with error');
+    test('hex literals with error', () => {
+      const [, token] = parseToken('0x_', 0);
+
+      expect(token.type).toBe('error');
+      expect(token.src).toBe('0x_');
+      expect(token.cause.message).toBe('Invalid hex literal');
+    });
+
+    test('octal literals with error', () => {
+      const [, token] = parseToken('0o_', 0);
+
+      expect(token.type).toBe('error');
+      expect(token.src).toBe('0o_');
+      expect(token.cause.message).toBe('Invalid octal literal');
+    });
+
+    test('binary literals with error', () => {
+      const [, token] = parseToken('0b_', 0);
+
+      expect(token.type).toBe('error');
+      expect(token.src).toBe('0b_');
+      expect(token.cause.message).toBe('Invalid binary literal');
+    });
   });
 
   describe('comments', () => {

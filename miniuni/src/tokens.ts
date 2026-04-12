@@ -23,6 +23,7 @@ export const symbols = [
   '<=',
   ':=',
   '|>',
+  '&',
   '===',
   '!==',
   '...',
@@ -36,8 +37,12 @@ export type Token =
   | { type: 'placeholder'; src: string }
   | { type: 'identifier' | 'newline'; src: string }
   | { type: 'number'; src: string; value: number }
-  | { type: 'string'; src: string; value: string };
+  | { type: 'string'; src: string; value: string }
+  | { type: 'template'; src: string; parts: TemplateSegment[] };
 export type TokenPos = Token & Position;
+export type TemplateSegment =
+  | { type: 'string'; value: string }
+  | { type: 'expr'; tokens: TokenPos[]; position: Position };
 
 export const identifier = (src: string, pos: Position): TokenPos => ({
   type: 'identifier',
@@ -59,6 +64,11 @@ export const string = (
   pos: Position,
   value: string
 ): TokenPos => ({ type: 'string', src, value, ...pos });
+export const template = (
+  src: string,
+  pos: Position,
+  parts: TemplateSegment[]
+): TokenPos => ({ type: 'template', src, parts, ...pos });
 export const error = (
   cause: SystemError,
   pos: Position,
@@ -76,6 +86,148 @@ const parseBlockComment = (src: string, i: number): number => {
     index++;
   }
   return index + 2;
+};
+
+const specialStringCharTable = {
+  n: '\n',
+  t: '\t',
+  r: '\r',
+  0: '\0',
+} as const;
+
+const parseInterpolationTokens = (
+  src: string,
+  i: number
+): [index: number, tokens: TokenPos[], closed: boolean] => {
+  let index = i;
+  let depth = 1;
+  const tokens: TokenPos[] = [];
+
+  while (src.charAt(index)) {
+    const [nextIndex, token] = parseToken(src, index);
+
+    if (
+      depth === 1 &&
+      token.type === 'identifier' &&
+      token.src === ')'
+    ) {
+      return [nextIndex, tokens, true];
+    }
+
+    if (token.type === 'identifier') {
+      if (token.src === '(') depth++;
+      else if (token.src === ')') depth--;
+    }
+
+    tokens.push(token);
+
+    if (nextIndex <= index) break;
+    index = nextIndex;
+  }
+
+  return [index, tokens, false];
+};
+
+const parseStringLiteral = (
+  src: string,
+  start: number,
+  index: number,
+  { multiline, indent = '' }: { multiline: boolean; indent?: string }
+): [index: number, result: TokenPos] => {
+  const tokenSrc = () => src.substring(start, index);
+  const tokenPos = () => _position(start, index);
+  let value = '';
+  const parts: TemplateSegment[] = [];
+
+  const pushStringPart = () => {
+    parts.push({ type: 'string', value });
+    value = '';
+  };
+
+  while (true) {
+    const close = multiline ? src.startsWith('"""', index) : src.charAt(index) === '"';
+    if (close) {
+      const normalizedValue = multiline ? value.trimEnd() : value;
+      if (parts.length === 0) {
+        if (multiline) index += 3;
+        else index++;
+        return [index, string(tokenSrc(), tokenPos(), normalizedValue)];
+      }
+
+      value = normalizedValue;
+      pushStringPart();
+      if (multiline) index += 3;
+      else index++;
+      return [index, template(tokenSrc(), tokenPos(), parts)];
+    }
+
+    if (!src.charAt(index)) {
+      return [
+        index,
+        error(SystemError.unterminatedString(tokenPos()), tokenPos(), tokenSrc()),
+      ];
+    }
+
+    if (src.startsWith('\\(', index)) {
+      pushStringPart();
+      const exprStart = index;
+      const [nextIndex, tokens, closed] = parseInterpolationTokens(src, index + 2);
+      index = nextIndex;
+      parts.push({
+        type: 'expr',
+        tokens,
+        position: { start: exprStart, end: nextIndex },
+      });
+      if (!closed) {
+        return [
+          index,
+          error(SystemError.unterminatedString(tokenPos()), tokenPos(), tokenSrc()),
+        ];
+      }
+      continue;
+    }
+
+    if (multiline) {
+      if (src.startsWith(indent, index)) {
+        value += '\n';
+        index += indent.length;
+        continue;
+      }
+
+      if (src.charAt(index) === '\n') {
+        index++;
+        while (/\s/.test(src.charAt(index)) && src.charAt(index) !== '\n') {
+          index++;
+        }
+        value += '\n';
+        continue;
+      }
+    }
+
+    if (src.charAt(index) === '\\') {
+      index++;
+      const escape = src.charAt(index) as keyof typeof specialStringCharTable;
+      if (escape in specialStringCharTable) {
+        value += specialStringCharTable[escape];
+        index++;
+        continue;
+      }
+
+      if (!src.charAt(index)) {
+        return [
+          index,
+          error(SystemError.unterminatedString(tokenPos()), tokenPos(), tokenSrc()),
+        ];
+      }
+
+      value += src.charAt(index);
+      index++;
+      continue;
+    }
+
+    value += src.charAt(index);
+    index++;
+  }
 };
 
 export const parseToken = (
@@ -122,44 +274,21 @@ export const parseToken = (
     return [index, newline(tokenSrc(i), position(i))];
   }
 
+  if (src.startsWith('"""\n', index)) {
+    const start = index;
+    index += 4;
+    let indent = '\n';
+    while (/\s/.test(src.charAt(index)) && src.charAt(index) !== '\n') {
+      indent += src.charAt(index);
+      index++;
+    }
+    return parseStringLiteral(src, start, index, { multiline: true, indent });
+  }
+
   if (src.charAt(index) === '"') {
     const start = index;
     index++;
-
-    let value = '';
-    while (src.charAt(index) !== '"') {
-      if (!src.charAt(index)) {
-        const pos = position(start);
-        const token = error(
-          SystemError.unterminatedString(pos),
-          pos,
-          tokenSrc(start)
-        );
-        return [index, token];
-      }
-
-      // escape characters
-      if (src.charAt(index) === '\\') {
-        index++;
-
-        if (!src.charAt(index)) continue;
-
-        if (src.charAt(index) === 'n') value += '\n';
-        else if (src.charAt(index) === 't') value += '\t';
-        else if (src.charAt(index) === 'r') value += '\r';
-        else if (src.charAt(index) === '0') value += '\0';
-        else value += src.charAt(index);
-
-        index++;
-        continue;
-      }
-
-      value += src.charAt(index);
-      index++;
-    }
-    index++;
-
-    return [index, string(tokenSrc(start), position(start), value)];
+    return parseStringLiteral(src, start, index, { multiline: false });
   }
 
   if (src.startsWith('0x', index)) {

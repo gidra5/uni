@@ -2,23 +2,23 @@ import "std/iter" as { range }
 import "std/concurrency" as { wait, cancel_on_return, all, pipe }
 import "std/math" as { random }
 
-get_processing_latency := fn  { handle (:processing_latency) () }
-get_routing_latency := fn  { handle (:routing_latency) () }
-create_packet := fn (id, target_id, msg) { id: id, target_id: target_id, msg: msg }
+get_processing_latency := fn { handle ($processing_latency) () }
+get_routing_latency := fn { handle ($routing_latency) () }
+create_packet := fn (id, target_id, msg) { record { id: id, target_id: target_id, msg: msg } }
 create_router := fn (id, connections, completed) {
   routing_latency := get_routing_latency()
   processing_latency := get_processing_latency()
   chan := channel("router " + string id)
 
-    // handle incoming packets
-  async loop switch <- chan {
+  // handle incoming packets
+  async loop match <- chan {
     // if packet target was this router, handle message
     { target_id: ^id, msg } -> {
       // introduce latency
       wait(processing_latency)
       print("router " + string id + " received message: " + msg)
       completed <- id
-    },
+    };
 
     // otherwise send to other routers
     { target_id, id: packet_id } @ packet -> {
@@ -27,17 +27,17 @@ create_router := fn (id, connections, completed) {
       // try sending directly to target
       chan2 := connections.find({ id } -> target_id == id).chan
 
-      if chan2.status == :pending {
+      if chan2.status == $pending {
         // if target is busy, try routers one by one in random order
         // until someone is free
         loop {
           connection := connections.pick_random()
 
-          if connection.chan.status != :pending {
+          if connection.chan.status != $pending {
             async connection.chan <- packet
             print(
-              "packet " + string packet_id + 
-              " sent from " + string id + 
+              "packet " + string packet_id +
+              " sent from " + string id +
               " to " + string connection.id
             )
             break()
@@ -45,33 +45,33 @@ create_router := fn (id, connections, completed) {
         }
       } else {
         async chan2 <- packet
-        print("packet " + string packet_id + 
+        print("packet " + string packet_id +
           " sent from " + string id + 
           " to target")
       }
     }
   }
-  
+
   chan
 }
 
 create_network_node := fn (id, completed) {
   connections := ()
   chan := create_router(id, connections, completed)
-  
-  id: id, connections: connections, chan: chan
+
+  record { id: id, connections: connections, chan: chan }
 }
 
 create_network := fn (size, completed) {
   print "populate network with nodes"
-  network := for id in range 0 size do create_network_node(id, completed)
-  
+  network := for id in range 0 size: create_network_node(id, completed)
+
   print "connect all the nodes together"
-  for from in network do {
+  for from in network {
     _network := network.filter({ id } -> id != from.id)
     for to in _network {
       chan_name := "connection " + string from.id + ":" + string to.id
-      connection := id: to.id, chan: pipe (channel chan_name) to.chan
+      connection := record { id: to.id, chan: pipe (channel chan_name) to.chan }
       from.connections.push(connection)
     }
   }
@@ -79,28 +79,34 @@ create_network := fn (size, completed) {
   network
 }
 
-export fn (size = "4", count = "8", processing_latency = "500", routing_latency = "200") do cancel_on_return { 
-  inject processing_latency: number processing_latency, routing_latency: number routing_latency -> 
-  print "creating network"
-  completed := channel("completed packets")
-  network := create_network(number size, completed)
+export fn (size = "4", count = "8", processing_latency = "500", routing_latency = "200") {
+  cancel_on_return {
+    inject record {
+      processing_latency: number processing_latency,
+      routing_latency: number routing_latency,
+    } {
+      print "creating network"
+      completed := channel("completed packets")
+      network := create_network(number size, completed)
 
-  print "simulating package routing"
+      print "simulating package routing"
 
-  // generate 20 packets to send through the network
-  for i in range 0 (number count) {
-    packageName := "package " + string i
+      // generate packets to send through network
+      for i in range 0 (number count) {
+        packageName := "package " + string i
 
-    node_from := network[0]
-    node_to := network[1]
+        node_from := network[0]
+        node_to := network[1]
 
-    packet := create_packet(i, node_to.id, packageName)
-    async node_from.chan <- packet
+        packet := create_packet(i, node_to.id, packageName)
+        async node_from.chan <- packet
+      }
+
+      for _ in range 0 (number count) {
+        <- completed
+      }
+
+      number count
+    }
   }
-
-  for _ in range 0 (number count) {
-    <- completed
-  }
-
-  number count
 }
