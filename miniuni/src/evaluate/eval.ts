@@ -3,7 +3,10 @@ import { type Position } from '../position.js';
 import { assert } from '../utils.js';
 import {
   type CallSite,
+  type EvalContinuation,
+  type EvalContinuationFrame,
   createEffect,
+  type EvalEffect,
   type EvalFunction,
   type EvalRecord,
   type EvalValue,
@@ -15,6 +18,35 @@ import {
 
 export const ReturnHandler = Symbol('return_handler');
 export const MaskEffect = Symbol('effect mask');
+
+const createContinuationFrame = (
+  kind: 'flatMap' | 'map',
+  context: EvalContext,
+  map: (value: EvalValue, context: EvalContext) => Promise<EvalValue>
+): EvalContinuationFrame => ({ context, kind, map });
+
+const createReplaceContextFrame = (
+  context: EvalContext
+): EvalContinuationFrame => ({
+  context,
+  kind: 'replaceContext',
+});
+
+const isContinuationFrame = (
+  continuation: EvalContinuation
+): continuation is EvalContinuationFrame => {
+  return typeof continuation !== 'function';
+};
+
+const queueContinuation = (
+  effect: EvalEffect,
+  context: EvalContext,
+  continuation: EvalContinuationFrame
+): EvalEffect => {
+  effect.env = context.env;
+  effect.continuations.push(continuation);
+  return effect;
+};
 
 export const handleEffects = async (
   handlers: EvalRecord,
@@ -60,9 +92,9 @@ export const handleEffects = async (
     });
   }
 
-  const env = value.env.copyUpTo(context.env);
-  const callback: EvalFunction = async (cs, resumedValue) => {
-    value.env.replace(env, context.env);
+  const handlerValue = recordGet(handlers, value.effect);
+  context.effectTrace?.recordHandled(value.effect);
+  const continueWith = async (cs: CallSite, resumedValue: EvalValue) => {
     const continued = await runEffectContinuations(
       value.continuations,
       cs,
@@ -76,61 +108,91 @@ export const handleEffects = async (
       compileContext
     );
   };
+  if (!isHandler(handlerValue)) return await continueWith(cs, handlerValue);
 
-  const handlerValue = recordGet(handlers, value.effect);
-  context.effectTrace?.recordHandled(value.effect);
-  if (!isHandler(handlerValue)) return await callback(cs, handlerValue);
+  if (handlerValue.singleShot) {
+    const callback: EvalFunction = async (cs, resumedValue) => {
+      return await continueWith(cs, resumedValue);
+    };
+    return await handlerValue.handler(cs, [callback, value.value]);
+  }
+
+  const env = value.env.copyUpTo(context.env);
+  const callback: EvalFunction = async (cs, resumedValue) => {
+    value.env.replace(env, context.env);
+    return await continueWith(cs, resumedValue);
+  };
 
   return await handlerValue.handler(cs, [callback, value.value]);
 };
 
-export const replaceEffectContext = async (
+export const replaceEffectContext = (
   value: EvalValue,
   context: EvalContext
 ): Promise<EvalValue> => {
-  if (!isEffect(value)) return value;
-  const updated = createEffect(
-    value.effect,
-    value.value,
-    context.env,
-    value.continuations
-  );
-  return await flatMapEffect(updated, context, replaceEffectContext);
+  if (!isEffect(value)) return Promise.resolve(value);
+  value.env = context.env;
+  const last = value.continuations.at(-1);
+  if (
+    !last ||
+    !isContinuationFrame(last) ||
+    last.kind !== 'replaceContext' ||
+    last.context !== context
+  ) {
+    value.continuations.push(createReplaceContextFrame(context));
+  }
+  return Promise.resolve(value);
 };
 
-export const mapEffect = async (
+export const mapEffect = (
   value: EvalValue,
   context: EvalContext,
   map: (v: EvalValue, context: EvalContext) => Promise<EvalValue>
 ): Promise<EvalValue> => {
   if (isEffect(value)) {
-    value.continuations.push(async (_cs, v) => map(v, context));
-    return value;
+    value.continuations.push(createContinuationFrame('map', context, map));
+    return Promise.resolve(value);
   }
-  return await map(value, context);
+  return map(value, context);
 };
 
-export const flatMapEffect = async (
+export const flatMapEffect = (
   value: EvalValue,
   context: EvalContext,
   map: (v: EvalValue, context: EvalContext) => Promise<EvalValue>
 ): Promise<EvalValue> => {
   if (isEffect(value)) {
-    return await mapEffect(value, context, async (value, context) => {
-      value = await replaceEffectContext(value, context);
-      return await flatMapEffect(value, context, map);
-    });
+    value.continuations.push(createContinuationFrame('flatMap', context, map));
+    return Promise.resolve(value);
   }
-  return await map(value, context);
+  return map(value, context);
 };
 
 const runEffectContinuations = async (
-  continuations: EvalFunction[],
+  continuations: EvalContinuation[],
   cs: CallSite,
   value: EvalValue
 ) => {
-  for (const continuation of continuations) {
-    value = await continuation(cs, value);
+  for (let index = 0; index < continuations.length; index++) {
+    const continuation = continuations[index]!;
+    if (!isContinuationFrame(continuation)) {
+      value = await continuation(cs, value);
+      continue;
+    }
+
+    if (continuation.kind === 'replaceContext') {
+      if (isEffect(value)) {
+        value = queueContinuation(value, continuation.context, continuation);
+      }
+      continue;
+    }
+
+    if (continuation.kind === 'flatMap' && isEffect(value)) {
+      value = queueContinuation(value, continuation.context, continuation);
+      continue;
+    }
+
+    value = await continuation.map(value, continuation.context);
   }
   return value;
 };

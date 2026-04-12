@@ -100,18 +100,7 @@ describe('runtime resource cleanup', () => {
     });
   });
 
-  it('completed tasks release their await and cancel resources after await', async () => {
-    const baseline = getRuntimeResourceStats();
-    const cs = createCallSite();
-    const task = createTask(cs, async () => 123);
-
-    await expect(awaitTask(task)).resolves.toBe(123);
-    await cancelTask(cs, task);
-
-    expect(getRuntimeResourceStats()).toEqual(baseline);
-  });
-
-  it('tracks live tasks until they are awaited', async () => {
+  it('completed tasks release their await and cancel resources after settle and remain awaitable', async () => {
     const baseline = getRuntimeResourceStats();
     const cs = createCallSite();
     let resolveTask: ((value: EvalValue) => void) | null = null;
@@ -125,9 +114,6 @@ describe('runtime resource cleanup', () => {
 
     expect(getRuntimeResourceStats()).toEqual({
       ...baseline,
-      channels: baseline.channels + 1,
-      eventListeners: baseline.eventListeners + 1,
-      events: baseline.events + 1,
       liveTasks: baseline.liveTasks + 1,
       pendingTasks: baseline.pendingTasks + 1,
       settledTasks: baseline.settledTasks,
@@ -136,15 +122,37 @@ describe('runtime resource cleanup', () => {
     resolveTask!(123);
     await Promise.resolve();
 
+    expect(getRuntimeResourceStats()).toEqual(baseline);
+
+    await expect(awaitTask(task)).resolves.toBe(123);
+    await cancelTask(cs, task);
+
+    expect(getRuntimeResourceStats()).toEqual(baseline);
+  });
+
+  it('pending tasks still contribute runtime resources until they settle', async () => {
+    const baseline = getRuntimeResourceStats();
+    const cs = createCallSite();
+    let resolveTask: ((value: EvalValue) => void) | null = null;
+    const task = createTask(
+      cs,
+      () =>
+        new Promise((resolve) => {
+          resolveTask = resolve;
+        })
+    );
+
     expect(getRuntimeResourceStats()).toEqual({
       ...baseline,
-      channelQueueEntries: baseline.channelQueueEntries + 1,
-      channels: baseline.channels + 1,
-      events: baseline.events + 1,
       liveTasks: baseline.liveTasks + 1,
-      pendingTasks: baseline.pendingTasks,
-      settledTasks: baseline.settledTasks + 1,
+      pendingTasks: baseline.pendingTasks + 1,
+      settledTasks: baseline.settledTasks,
     });
+
+    resolveTask!(123);
+    await Promise.resolve();
+
+    expect(getRuntimeResourceStats()).toEqual(baseline);
 
     await expect(awaitTask(task)).resolves.toBe(123);
     expect(getRuntimeResourceStats()).toEqual(baseline);

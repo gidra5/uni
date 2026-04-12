@@ -4,10 +4,12 @@ import {
   cancelTask,
   createHandler,
   createRecord,
+  createSingleShotHandler,
   createTask,
   EvalTask,
-  isEventClosed,
   isTask,
+  onTaskCancel,
+  onTaskSettled,
 } from '../values.js';
 import { assert, inspect, memoize } from '../utils.js';
 import { module } from '../module.js';
@@ -18,6 +20,18 @@ import { addFile } from '../files.js';
 import { Environment } from '../environment.js';
 
 export const CreateTaskEffect = Symbol('CreateTaskEffect');
+
+const trackChildTask = (
+  childrenTasks: Set<EvalTask>,
+  allChildrenTasks: Set<EvalTask>,
+  task: EvalTask
+) => {
+  childrenTasks.add(task);
+  allChildrenTasks.add(task);
+  onTaskSettled(task, () => {
+    childrenTasks.delete(task);
+  });
+};
 
 const timeoutM = memoize(() => {
   const timeoutSourceFile = 'concurrency.timeout';
@@ -433,15 +447,23 @@ export default module({
       typeof fn === 'function',
       cancelOnErrorErrorFactory(0).withFileId(fileId)
     );
-    const childrenTasks: EvalTask[] = [];
+    const childrenTasks = new Set<EvalTask>();
+    const allChildrenTasks = new Set<EvalTask>();
 
     const handlers = createRecord({
-      [CreateTaskEffect]: createHandler(async (cs, value) => {
+      [CreateTaskEffect]: createSingleShotHandler(async (cs, value) => {
         assert(Array.isArray(value), 'expected value to be an array');
-        const [callback, taskFn] = value;
+        const [callback, taskPayload] = value;
+        assert(Array.isArray(taskPayload), 'expected task payload');
+        const [taskFn, cancelChildren] = taskPayload;
         assert(typeof taskFn === 'function', 'expected function');
+        assert(
+          typeof cancelChildren === 'function',
+          'expected task cancel function'
+        );
         const _task = createTask(cs, async () => await taskFn(cs, null));
-        childrenTasks.push(_task);
+        trackChildTask(childrenTasks, allChildrenTasks, _task);
+        onTaskCancel(_task, cancelChildren);
 
         assert(typeof callback === 'function', 'expected callback');
         const result = await callback(cs, _task);
@@ -452,7 +474,9 @@ export default module({
 
     const handled = await handleEffects(handlers, value, cs[0], cs[1], cs[2]);
 
-    await Promise.allSettled(childrenTasks.map((task) => awaitTask(task)));
+    await Promise.allSettled(
+      [...allChildrenTasks].map((task) => awaitTask(task))
+    );
     return handled;
   },
   cancel_on_error: async (cs, fn) => {
@@ -470,25 +494,32 @@ export default module({
       typeof fn === 'function',
       cancelOnErrorErrorFactory(0).withFileId(fileId)
     );
-    const childrenTasks: EvalTask[] = [];
+    const childrenTasks = new Set<EvalTask>();
+    const allChildrenTasks = new Set<EvalTask>();
 
     const handlers = createRecord({
-      [CreateTaskEffect]: createHandler(async (cs, value) => {
+      [CreateTaskEffect]: createSingleShotHandler(async (cs, value) => {
         assert(Array.isArray(value), 'expected value to be an array');
-        const [callback, taskFn] = value;
+        const [callback, taskPayload] = value;
+        assert(Array.isArray(taskPayload), 'expected task payload');
+        const [taskFn, cancelChildren] = taskPayload;
         assert(typeof taskFn === 'function', 'expected function');
+        assert(
+          typeof cancelChildren === 'function',
+          'expected task cancel function'
+        );
         const _task = createTask(cs, async () => await taskFn(cs, null));
-        childrenTasks.push(_task);
+        trackChildTask(childrenTasks, allChildrenTasks, _task);
+        onTaskCancel(_task, cancelChildren);
 
         assert(typeof callback === 'function', 'expected callback');
         const result = await callback(cs, _task);
         return result;
       }),
-      [ThrowEffect]: createHandler(async (cs, value) => {
+      [ThrowEffect]: createSingleShotHandler(async (cs, value) => {
         assert(Array.isArray(value), 'expected value to be an array');
         const [_, thrown] = value;
         for (const childTask of childrenTasks) {
-          if (isEventClosed(childTask[1])) continue;
           await cancelTask(cs, childTask);
         }
         return thrown;
@@ -513,20 +544,27 @@ export default module({
       typeof fn === 'function',
       cancelOnReturnErrorFactory(0).withFileId(fileId)
     );
-    const childrenTasks: EvalTask[] = [];
+    const childrenTasks = new Set<EvalTask>();
+    const allChildrenTasks = new Set<EvalTask>();
 
     const handlers = createRecord({
-      [CreateTaskEffect]: createHandler(async (cs, value) => {
+      [CreateTaskEffect]: createSingleShotHandler(async (cs, value) => {
         assert(Array.isArray(value), 'expected value to be an array');
-        const [callback, taskFn] = value;
+        const [callback, taskPayload] = value;
+        assert(Array.isArray(taskPayload), 'expected task payload');
+        const [taskFn, cancelChildren] = taskPayload;
         assert(typeof taskFn === 'function', 'expected function');
+        assert(
+          typeof cancelChildren === 'function',
+          'expected task cancel function'
+        );
         const _task = createTask(cs, async () => await taskFn(cs, null));
-        childrenTasks.push(_task);
+        trackChildTask(childrenTasks, allChildrenTasks, _task);
+        onTaskCancel(_task, cancelChildren);
 
         assert(typeof callback === 'function', 'expected callback');
         const result = await callback(cs, _task);
         for (const childTask of childrenTasks) {
-          if (isEventClosed(childTask[1])) continue;
           await cancelTask(cs, childTask);
         }
         return result;
@@ -534,7 +572,14 @@ export default module({
     });
     const value = await fn(cs, null);
 
-    return await handleEffects(handlers, value, cs[0], cs[1], cs[2]);
+    const handled = await handleEffects(handlers, value, cs[0], cs[1], cs[2]);
+    for (const childTask of allChildrenTasks) {
+      await cancelTask(cs, childTask);
+    }
+    await Promise.allSettled(
+      [...allChildrenTasks].map((task) => awaitTask(task))
+    );
+    return handled;
   },
   timeout: async (cs, ms) => {
     assert(typeof ms === 'number', 'expected number');

@@ -49,12 +49,12 @@ const examples = [
     file: '/advent_of_code_1_channels.uni',
     expected: 142,
   },
-  // {
-  //   name: 'network example',
-  //   file: '/network.unim',
-  //   args: ['4', '8', '0', '0'],
-  //   expected: 8,
-  // },
+  {
+    name: 'network example',
+    file: '/network.unim',
+    args: ['32', '1000', '0', '0'],
+    expected: 1000,
+  },
   // {
   //   name: 'actors',
   //   file: '/actor',

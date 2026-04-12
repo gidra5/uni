@@ -11,6 +11,7 @@ import {
   createEffect,
   createHandler,
   createRecord,
+  createSingleShotHandler,
   createSet,
   createTask,
   fn,
@@ -21,6 +22,7 @@ import {
   isEvent,
   onceEvent,
   emitEvent,
+  onTaskCancel,
   subscribeEvent,
   prototyped,
 } from '../values.js';
@@ -158,7 +160,7 @@ export const prelude: EvalContext['env'] = new Environment({
     },
     try: async (cs, fn) => {
       const handlers = createRecord({
-        [ThrowEffect]: createHandler(async (cs, value) => {
+        [ThrowEffect]: createSingleShotHandler(async (cs, value) => {
           assert(Array.isArray(value));
           const [_, thrown] = value;
           return createError(thrown);
@@ -188,11 +190,18 @@ export const preludeHandlers = createRecord({
       return await callback(cs, file);
     }),
   }),
-  [CreateTaskEffect]: createHandler(async (cs, args) => {
+  [CreateTaskEffect]: createSingleShotHandler(async (cs, args) => {
     assert(Array.isArray(args), 'expected array');
-    const [callback, taskFn] = args;
+    const [callback, taskPayload] = args;
+    assert(Array.isArray(taskPayload), 'expected task payload');
+    const [taskFn, cancelChildren] = taskPayload;
     assert(typeof taskFn === 'function', 'expected function');
+    assert(
+      typeof cancelChildren === 'function',
+      'expected task cancel function'
+    );
     const task = createTask(cs, async () => await taskFn(cs, null));
+    onTaskCancel(task, cancelChildren);
     assert(typeof callback === 'function', 'expected function');
     return await callback(cs, task);
   }),

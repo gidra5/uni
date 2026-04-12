@@ -9,6 +9,17 @@ export type EvalFunction = (
   callSite: CallSite,
   arg: EvalValue
 ) => Promise<EvalValue>;
+export type EvalContinuationFrame =
+  | {
+      context: EvalContext;
+      kind: 'flatMap' | 'map';
+      map: (value: EvalValue, context: EvalContext) => Promise<EvalValue>;
+    }
+  | {
+      context: EvalContext;
+      kind: 'replaceContext';
+    };
+export type EvalContinuation = EvalFunction | EvalContinuationFrame;
 type EvalSymbol = symbol;
 
 export type EvalRecord = Map<EvalValue, EvalValue>;
@@ -19,10 +30,11 @@ export type EvalEffect = {
   effect: EvalValue;
   value: EvalValue;
   env: Environment;
-  continuations: EvalFunction[];
+  continuations: EvalContinuation[];
 };
 type EvalHandler = {
   handler: EvalFunction;
+  singleShot?: boolean;
 };
 export type EvalPrototype = { prototypes: EvalRecord[]; value: EvalValue };
 
@@ -335,9 +347,19 @@ export const nextEvent = (event: EvalValue) => {
 
 export type EvalTask = [taskAwait: EvalChannel, taskCancel: EvalEvent];
 
+type TaskWaiter = {
+  reject: (error: unknown) => void;
+  resolve: (value: EvalValue) => void;
+};
+
+const PendingTaskResult = Symbol('pending task result');
+
 type TaskState = {
+  cancelListeners: Set<EvalFunction>;
+  result: EvalValue | Error | typeof PendingTaskResult;
   settled: boolean;
   listeners: Set<() => void>;
+  waiters: TaskWaiter[];
 };
 
 const liveTasks = new Set<EvalTask>();
@@ -351,8 +373,7 @@ const getTaskState = (task: EvalTask): TaskState => {
 
 const markTaskSettled = (task: EvalTask) => {
   const state = getTaskState(task);
-  if (state.settled) return;
-  state.settled = true;
+  assert(state.settled, 'expected task to be settled before notifying');
   for (const listener of state.listeners) listener();
   state.listeners.clear();
 };
@@ -362,32 +383,46 @@ export const isTask = (task: EvalValue): task is EvalTask => {
     !!task &&
     Array.isArray(task) &&
     task.length === 2 &&
-    isChannel(task[0]) &&
-    isEvent(task[1])
+    taskStates.has(task as EvalTask)
   );
 };
 
 export const createTask = (
-  cs: CallSite,
+  _cs: CallSite,
   f: () => Promise<EvalValue>
 ): EvalTask => {
-  const awaitChannel = createChannel('task await');
-  const cancelEvent = createEvent('task cancel');
-  const task: EvalTask = [awaitChannel, cancelEvent];
+  const task: EvalTask = [Symbol('task await'), Symbol('task cancel')];
   taskStates.set(task, {
+    cancelListeners: new Set(),
+    result: PendingTaskResult,
     settled: false,
     listeners: new Set(),
+    waiters: [],
   });
   liveTasks.add(task);
   let status = 'pending';
 
-  const unsub = onceEvent(cancelEvent, async (cs) => {
+  const settleTask = (result: EvalValue | Error) => {
+    const state = getTaskState(task);
+    if (state.settled) return;
+    state.settled = true;
+    state.result = result;
+
+    const waiters = state.waiters.splice(0);
+    for (const waiter of waiters) {
+      if (result instanceof Error) waiter.reject(result);
+      else waiter.resolve(result);
+    }
+
+    state.cancelListeners.clear();
+    liveTasks.delete(task);
+    markTaskSettled(task);
+  };
+
+  getTaskState(task).cancelListeners.add(async () => {
     if (status === 'resolved') return null;
     status = 'cancelled';
-    send(awaitChannel, null);
-    closeChannel(awaitChannel);
-    setEventClosed(cancelEvent, false);
-    markTaskSettled(task);
+    settleTask(null);
     return null;
   });
 
@@ -395,20 +430,12 @@ export const createTask = (
     (value) => {
       if (status === 'cancelled') return;
       status = 'resolved';
-      unsub(cs, null);
-      send(awaitChannel, value);
-      closeChannel(awaitChannel);
-      if (!isEventClosed(cancelEvent)) setEventClosed(cancelEvent, false);
-      markTaskSettled(task);
+      settleTask(value);
     },
     (e) => {
       if (status === 'cancelled') return;
       status = 'resolved';
-      unsub(cs, null);
-      send(awaitChannel, e);
-      closeChannel(awaitChannel);
-      if (!isEventClosed(cancelEvent)) setEventClosed(cancelEvent, false);
-      markTaskSettled(task);
+      settleTask(e instanceof Error ? e : (e as EvalValue));
     }
   );
 
@@ -431,29 +458,46 @@ export const onTaskSettled = (task: EvalTask, listener: () => void) => {
   };
 };
 
+export const onTaskCancel = (task: EvalTask, listener: EvalFunction) => {
+  const state = getTaskState(task);
+  assert(typeof listener === 'function', 'expected task cancel listener');
+  if (state.settled) return async () => null;
+  state.cancelListeners.add(listener);
+  return async () => {
+    state.cancelListeners.delete(listener);
+    return null;
+  };
+};
+
 export const cancelTask = async (cs: CallSite, task: EvalTask) => {
-  if (!isEvent(task[1]) || isEventClosed(task[1])) return null;
-  await emitEvent(cs, task[1], null);
+  const state = getTaskState(task);
+  if (state.settled) return null;
+  const listeners = [...state.cancelListeners];
+  for (const listener of listeners) {
+    await listener(cs, null);
+  }
 
   return null;
 };
 
 export const awaitTask = async (task: EvalTask): Promise<EvalValue> => {
-  const taskAwait = task[0];
-  const value = await receive(taskAwait);
-  disposeChannel(taskAwait);
-  disposeEvent(task[1]);
-  liveTasks.delete(task);
+  const state = getTaskState(task);
+  if (!state.settled) {
+    return await new Promise<EvalValue>((resolve, reject) => {
+      state.waiters.push({ resolve, reject });
+    });
+  }
+
+  const value = state.result;
+  assert(value !== PendingTaskResult, 'task result missing');
+  if (value instanceof Error) throw value;
   return value;
 };
 
 export const getRuntimeResourceStats = (): RuntimeResourceStats => {
   const channelSymbols = Object.getOwnPropertySymbols(channels);
   const eventEntries = [...events.values()];
-  let pendingTasks = 0;
-  for (const task of liveTasks) {
-    if (!isTaskSettled(task)) pendingTasks += 1;
-  }
+  const pendingTasks = liveTasks.size;
   return {
     channels: channelSymbols.length,
     channelQueueEntries: channelSymbols.reduce((total, channelSymbol) => {
@@ -465,7 +509,7 @@ export const getRuntimeResourceStats = (): RuntimeResourceStats => {
     }, 0),
     liveTasks: liveTasks.size,
     pendingTasks,
-    settledTasks: liveTasks.size - pendingTasks,
+    settledTasks: 0,
   };
 };
 
@@ -560,7 +604,7 @@ export const createEffect = (
   effect: EvalValue,
   value: EvalValue,
   env: Environment,
-  continuations: EvalFunction[] = [
+  continuations: EvalContinuation[] = [
     // async (cs, v) => {
     //   showPos(cs[0], cs[1], `effect ${String(effect)} ${String(value)}`);
     //   return v;
@@ -570,4 +614,11 @@ export const createEffect = (
 
 export const createHandler = (handler: EvalFunction): EvalHandler => ({
   handler,
+});
+
+export const createSingleShotHandler = (
+  handler: EvalFunction
+): EvalHandler => ({
+  handler,
+  singleShot: true,
 });

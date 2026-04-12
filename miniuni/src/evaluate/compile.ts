@@ -22,10 +22,12 @@ import {
   awaitTask,
   cancelTask,
   channelStatus,
+  type CallSite,
   createChannel,
   createEffect,
   createHandler,
   createRecord,
+  createSingleShotHandler,
   createTask,
   type EvalFunction,
   type EvalRecord,
@@ -37,7 +39,7 @@ import {
   isPrototyped,
   isRecord,
   isTask,
-  onceEvent,
+  onTaskCancel,
   receive,
   recordDelete,
   recordGet,
@@ -434,12 +436,19 @@ const lazyOperators = {
       const childrenTasks: EvalTask[] = [];
       const task = async () => {
         const handlers = createRecord({
-          [CreateTaskEffect]: createHandler(async (cs, value) => {
+          [CreateTaskEffect]: createSingleShotHandler(async (cs, value) => {
             assert(Array.isArray(value), 'expected value to be an array');
-            const [callback, taskFn] = value;
+            const [callback, taskPayload] = value;
+            assert(Array.isArray(taskPayload), 'expected task payload');
+            const [taskFn, cancelChildren] = taskPayload;
             assert(typeof taskFn === 'function', 'expected function');
+            assert(
+              typeof cancelChildren === 'function',
+              'expected task cancel function'
+            );
             const _task = createTask(cs, async () => await taskFn(cs, null));
             childrenTasks.push(_task);
+            onTaskCancel(_task, cancelChildren);
             assert(typeof callback === 'function', 'expected callback');
             return await callback(cs, _task);
           }),
@@ -458,18 +467,19 @@ const lazyOperators = {
           context
         );
       };
-      const effect = createEffect(CreateTaskEffect, task, evalContext.env);
-      return mapEffect(effect, evalContext, async (task) => {
-        assert(isTask(task), 'expected task');
-        const cancelEvent = task[1];
-        onceEvent(cancelEvent, async (cs) => {
-          for (const childTask of childrenTasks) {
-            await cancelTask(cs, childTask);
-          }
-          return null;
-        });
-        return task;
-      });
+      return createEffect(
+        CreateTaskEffect,
+        [
+          task,
+          async (cs: CallSite) => {
+            for (const childTask of childrenTasks) {
+              await cancelTask(cs, childTask);
+            }
+            return null;
+          },
+        ],
+        evalContext.env
+      );
     };
   },
 
@@ -647,8 +657,8 @@ const lazyOperators = {
     const continueAtom = atom('continue');
     const breakAtom = atom('break');
     const handlers = createRecord({
-      [continueAtom]: createHandler(continueHandler),
-      [breakAtom]: createHandler(breakHandler),
+      [continueAtom]: createSingleShotHandler(continueHandler),
+      [breakAtom]: createSingleShotHandler(breakHandler),
     });
     const compiled: Executable = async (evalContext) => {
       const value = await compiledExpr(evalContext);
@@ -948,7 +958,7 @@ const lazyOperators = {
       return null;
     };
     const handlers = createRecord({
-      [label]: createHandler(labelHandler),
+      [label]: createSingleShotHandler(labelHandler),
     });
     const labelBreak: EvalFunction = async (cs, value) => {
       return createEffect(label, ['break', value], cs[1].env);
@@ -1130,8 +1140,8 @@ const lazyOperators = {
     };
     const returnAtom = atom('return');
     const handlers = createRecord({
-      [returnAtom]: createHandler(returnHandler),
-      [FnTryEffect]: createHandler(fnTryHandler),
+      [returnAtom]: createSingleShotHandler(returnHandler),
+      [FnTryEffect]: createSingleShotHandler(fnTryHandler),
     });
     const selfAtom = atom('self');
     return async (evalContext) => {
