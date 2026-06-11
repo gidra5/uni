@@ -50,3 +50,5 @@ https://buttondown.com/hillelwayne/archive/principles-of-software-evangelism/
 
 channeling constraints are what makes it better to have "both features" and allow user to choose, instead of having one feature and making it more complicated to express other problems.
 https://buttondown.com/hillelwayne/archive/ergonomic-apis-channel-invariants-and-data-views/
+
+https://www.reddit.com/r/ProgrammingLanguages/s/WZO1Lz1oAQ

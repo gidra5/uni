@@ -37,9 +37,11 @@ Includes tools for:
 11. streams
 12. animation interpolation
 	1. must allow reifying animation principles https://youtu.be/uDqjIdI4bF4?si=1WEmqHQnBs59iEdW
-	2. https://www.youtube.com/watch?v=gFTYNp0HWTg
-	3. https://www.youtube.com/watch?v=p8scn9zyvJA
-	4. https://www.youtube.com/watch?v=iMV9Tlpo1wY
+	2. anime animation https://www.youtube.com/watch?v=gFTYNp0HWTg
+	3. anime animation https://www.youtube.com/watch?v=p8scn9zyvJA
+	4. anime animation https://www.youtube.com/watch?v=iMV9Tlpo1wY
+	5. procedural animation https://youtu.be/KPoeNZZ6H4s
+	6. animation scripting https://motion-canvas-docs.vercel.app
 13. math
   14. linear algebra
   15. [tensors and tensor graphs](https://dl.acm.org/doi/10.1145/3704865)

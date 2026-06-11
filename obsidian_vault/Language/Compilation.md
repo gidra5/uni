@@ -32,3 +32,4 @@ https://thunderseethe.dev/posts/compiler-education-deserves-a-revoluation/
 https://www.reddit.com/r/ProgrammingLanguages/s/GpTf2TVinB
 
 https://www.reddit.com/r/Compilers/s/bQU3YVKKKe
+https://dl.acm.org/doi/abs/10.1145/3607858

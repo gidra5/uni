@@ -14,3 +14,5 @@ Optimizations that can improve algorithmic complexity:
 https://youtu.be/WIZf-Doc8Bk?si=ry96QfDoHLkmbffB
 
 The programmer's optimization is in a trade-off between internals knowledge and independence from the implementation. The better you know how exactly the program works at runtime, the better you can optimize it. But the more you know about the internals, the more you bake in the knowledge of the implementation, thus making it harder to change the internals.
+
+https://www.reddit.com/r/Compilers/s/0Pw3bGGG8U
