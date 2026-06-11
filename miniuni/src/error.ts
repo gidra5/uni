@@ -334,6 +334,14 @@ export class SystemError extends Error {
     );
   }
 
+  static invalidValueToken(src: string, pos: Position): SystemError {
+    return SystemError.evaluationError(
+      `symbol "${src}" can't be used in place of value`,
+      [],
+      pos
+    );
+  }
+
   static invalidApplicationExpression(pos: Position): SystemError {
     return new SystemError(
       ErrorType.INVALID_APPLICATION_EXPRESSION,

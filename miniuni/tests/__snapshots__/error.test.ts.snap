@@ -4705,6 +4705,21 @@ exports[`finds all errors in example 'tuple comma and invalid spread token' 1`] 
     ],
     "type": "MISPLACED_OPERATOR",
   },
+  {
+    "data": {},
+    "fileId": 0,
+    "labels": [
+      {
+        "end": 7,
+        "kind": "primary",
+        "message": "can't evaluate this expression",
+        "start": 6,
+      },
+    ],
+    "message": "symbol "." can't be used in place of value",
+    "notes": [],
+    "type": "EVALUATION_ERROR",
+  },
 ]
 `;
 
@@ -4741,10 +4756,8 @@ exports[`finds all errors in example 'tuple comma and invalid spread token' 2`] 
               "children": [
                 {
                   "children": [],
-                  "data": {
-                    "value": ".",
-                  },
-                  "type": "name",
+                  "data": {},
+                  "type": "implicit_placeholder",
                 },
                 {
                   "children": [],

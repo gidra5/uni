@@ -329,31 +329,3 @@ testCase('(,) + .. + a', 'tuple comma and invalid spread token');
 //   ],
 //   it.todo
 // );
-
-// testCase(
-//   '(,) + .. + a',
-//   [
-//     {
-//       message: 'unexpected token inside parens',
-//       cause: [
-//         {
-//           message: "symbol can't be used in place of value",
-//           cause: [],
-//           pos: { start: 1, end: 2 },
-//         },
-//         {
-//           message: 'unexpected token: ","',
-//           cause: [],
-//           pos: { start: 1, end: 2 },
-//         },
-//       ],
-//       pos: { start: 0, end: 3 },
-//     },
-//     {
-//       message: "symbol can't be used in place of value",
-//       cause: [],
-//       pos: { start: 4, end: 5 },
-//     },
-//   ],
-//   it.todo
-// );

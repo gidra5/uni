@@ -287,6 +287,18 @@ const parseValue: Parser = (src, i) => {
     ];
   }
 
+  if (src[index].src === '.') {
+    index++;
+    const position = nodePosition();
+    return [
+      index,
+      error(
+        SystemError.invalidValueToken(src[index - 1].src, position),
+        implicitPlaceholder(position)
+      ),
+    ];
+  }
+
   index++;
   return [index, token(src[index - 1], nodePosition())];
 };
@@ -614,7 +626,8 @@ const parsePatternGroup: ContextParser = (context) => (src, i) => {
     const next = src[index];
     if (
       !tokenIncludes(next, context.followSet) &&
-      next?.type === 'identifier'
+      next?.type === 'identifier' &&
+      next.src !== '.'
     ) {
       index++;
       const key = atom(next.src, { start: next.start, end: next.end });
@@ -1012,7 +1025,8 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
       const next = src[index];
       if (
         !tokenIncludes(next, context.followSet) &&
-        next?.type === 'identifier'
+        next?.type === 'identifier' &&
+        next.src !== '.'
       ) {
         index++;
         const key = atom(next.src, { start: next.start, end: next.end });
@@ -1069,7 +1083,8 @@ const parseExprGroup: ContextParser = (context) => (src, i) => {
     const next = src[index];
     if (
       !tokenIncludes(next, context.followSet) &&
-      next?.type === 'identifier'
+      next?.type === 'identifier' &&
+      next.src !== '.'
     ) {
       index++;
       const key = atom(next.src, { start: next.start, end: next.end });
