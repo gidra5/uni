@@ -2372,17 +2372,15 @@ exports[`finds all errors in example 'compound malformed indexing and tuple expr
     "fileId": 0,
     "labels": [
       {
-        "end": 28,
+        "end": 27,
         "kind": "primary",
-        "message": "can't evaluate this expression",
+        "message": "unexpected closing token",
         "start": 26,
       },
     ],
-    "message": "Expected left hand side for operator",
-    "notes": [
-      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
-    ],
-    "type": "EVALUATION_ERROR",
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
   },
   {
     "data": {},
@@ -2419,17 +2417,15 @@ exports[`finds all errors in example 'compound malformed indexing and tuple expr
     "fileId": 0,
     "labels": [
       {
-        "end": 84,
+        "end": 82,
         "kind": "primary",
-        "message": "can't evaluate this expression",
+        "message": "unexpected closing token",
         "start": 81,
       },
     ],
-    "message": "Expected left hand side for operator",
-    "notes": [
-      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
-    ],
-    "type": "EVALUATION_ERROR",
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
   },
 ]
 `;
@@ -2810,17 +2806,15 @@ exports[`finds all errors in example 'dangling close after arithmetic' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 8,
+        "end": 6,
         "kind": "primary",
-        "message": "can't evaluate this expression",
+        "message": "unexpected closing token",
         "start": 5,
       },
     ],
-    "message": "Expected left hand side for operator",
-    "notes": [
-      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
-    ],
-    "type": "EVALUATION_ERROR",
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
   },
 ]
 `;
@@ -2896,17 +2890,15 @@ exports[`finds all errors in example 'dangling close then missing rhs' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 8,
+        "end": 6,
         "kind": "primary",
-        "message": "can't evaluate this expression",
+        "message": "unexpected closing token",
         "start": 5,
       },
     ],
-    "message": "Expected left hand side for operator",
-    "notes": [
-      "Caused by: [MISSING_TOKEN] Unexpected closing token ")"",
-    ],
-    "type": "EVALUATION_ERROR",
+    "message": "Unexpected closing token ")"",
+    "notes": [],
+    "type": "MISSING_TOKEN",
   },
 ]
 `;

@@ -75,6 +75,13 @@ export class SystemError extends Error {
     return this;
   }
 
+  isUnexpectedCloseToken(): boolean {
+    return (
+      this.type === ErrorType.MISSING_TOKEN &&
+      this.message.startsWith('Unexpected closing token ')
+    );
+  }
+
   withCause(cause: unknown): SystemError {
     this.cause = cause;
 

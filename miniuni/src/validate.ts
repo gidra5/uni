@@ -76,14 +76,17 @@ export const validate = (
       }
 
       if (lhs.type === NodeType.ERROR && lhs.children.length === 0) {
+        const cause = lhs.data.cause;
         errors.push(
-          SystemError.evaluationError(
-            'Expected left hand side for operator',
-            [],
-            getPosition(ast)
-          )
-            .withFileId(fileId)
-            .withCause(lhs.data.cause)
+          cause instanceof SystemError && cause.isUnexpectedCloseToken()
+            ? cause.withFileId(fileId)
+            : SystemError.evaluationError(
+                'Expected left hand side for operator',
+                [],
+                getPosition(ast)
+              )
+                .withFileId(fileId)
+                .withCause(cause)
         );
         ast.children[0] = implicitPlaceholder(getPosition(lhs));
         errored = true;
