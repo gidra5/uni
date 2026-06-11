@@ -24,10 +24,10 @@ exports[`finds all errors in example ' - )/q + )/' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 7,
+        "end": 11,
         "kind": "primary",
         "message": "here",
-        "start": 7,
+        "start": 11,
       },
     ],
     "message": "missing operand",
@@ -1190,10 +1190,10 @@ exports[`finds all errors in example '1 *' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 2,
+        "end": 3,
         "kind": "primary",
         "message": "here",
-        "start": 2,
+        "start": 3,
       },
     ],
     "message": "missing operand",
@@ -1307,10 +1307,10 @@ exports[`finds all errors in example '1 + (2 + 3) +' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 8,
+        "end": 13,
         "kind": "primary",
         "message": "here",
-        "start": 8,
+        "start": 13,
       },
     ],
     "message": "missing operand",
@@ -1388,10 +1388,10 @@ exports[`finds all errors in example '1 + (2 + 3)) +' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 9,
+        "end": 14,
         "kind": "primary",
         "message": "here",
-        "start": 9,
+        "start": 14,
       },
     ],
     "message": "missing operand",
@@ -1671,10 +1671,10 @@ exports[`finds all errors in example '1 + 2 +' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 4,
+        "end": 7,
         "kind": "primary",
         "message": "here",
-        "start": 4,
+        "start": 7,
       },
     ],
     "message": "missing operand",
@@ -1733,10 +1733,10 @@ exports[`finds all errors in example '1 +' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 2,
+        "end": 3,
         "kind": "primary",
         "message": "here",
-        "start": 2,
+        "start": 3,
       },
     ],
     "message": "missing operand",
@@ -1921,10 +1921,10 @@ exports[`finds all errors in example 'compound malformed arithmetic and call exp
     "fileId": 0,
     "labels": [
       {
-        "end": 64,
+        "end": 86,
         "kind": "primary",
         "message": "here",
-        "start": 64,
+        "start": 86,
       },
     ],
     "message": "missing operand",
@@ -2879,10 +2879,10 @@ exports[`finds all errors in example 'dangling close then missing rhs' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 7,
+        "end": 9,
         "kind": "primary",
         "message": "here",
-        "start": 7,
+        "start": 9,
       },
     ],
     "message": "missing operand",
@@ -3031,10 +3031,10 @@ exports[`finds all errors in example 'leading whitespace before unexpected close
     "fileId": 0,
     "labels": [
       {
-        "end": 4,
+        "end": 7,
         "kind": "primary",
         "message": "here",
-        "start": 4,
+        "start": 7,
       },
     ],
     "message": "missing operand",
@@ -3638,281 +3638,6 @@ exports[`finds all errors in example 'legacy bubble_sort bodies' 2`] = `
 }
 `;
 
-exports[`finds all errors in example 'legacy colon atom in operator' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 4,
-        "kind": "primary",
-        "message": "replace ":key"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use "$key" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy colon atom in operator' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [
-            {
-              "children": [],
-              "data": {
-                "name": "key",
-              },
-              "type": "atom",
-            },
-            {
-              "children": [],
-              "data": {
-                "value": "x",
-              },
-              "type": "name",
-            },
-          ],
-          "data": {},
-          "type": "in",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": "y",
-          },
-          "type": "name",
-        },
-      ],
-      "data": {},
-      "type": "and",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy colon atom' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 5,
-        "kind": "primary",
-        "message": "replace ":atom"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use "$atom" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy colon atom' 2`] = `
-{
-  "children": [
-    {
-      "children": [],
-      "data": {
-        "name": "atom",
-      },
-      "type": "atom",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy fn do body' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 2,
-        "kind": "primary",
-        "message": "replace "do"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use ":" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy fn do body' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {},
-          "type": "implicit_placeholder",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": "x",
-          },
-          "type": "name",
-        },
-      ],
-      "data": {
-        "isTopFunction": true,
-      },
-      "type": "func",
-    },
-    {
-      "children": [],
-      "data": {
-        "value": "y",
-      },
-      "type": "name",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy for do body' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 8,
-        "kind": "primary",
-        "message": "replace "do"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use ":" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy for do body' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {
-            "value": "x",
-          },
-          "type": "name",
-        },
-        {
-          "children": [
-            {
-              "children": [
-                {
-                  "children": [],
-                  "data": {
-                    "value": 1,
-                  },
-                  "type": "number",
-                },
-                {
-                  "children": [],
-                  "data": {
-                    "value": 2,
-                  },
-                  "type": "number",
-                },
-                {
-                  "children": [],
-                  "data": {
-                    "value": 3,
-                  },
-                  "type": "number",
-                },
-              ],
-              "data": {},
-              "type": ",",
-            },
-          ],
-          "data": {},
-          "type": "parens",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": "x",
-          },
-          "type": "name",
-        },
-      ],
-      "data": {},
-      "type": "for",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy if do body' 1`] = `[]`;
-
-exports[`finds all errors in example 'legacy if do body' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {
-            "value": "true",
-          },
-          "type": "name",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": 123,
-          },
-          "type": "number",
-        },
-      ],
-      "data": {},
-      "type": "if",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
 exports[`finds all errors in example 'legacy quick_sort bodies' 1`] = `[]`;
 
 exports[`finds all errors in example 'legacy quick_sort bodies' 2`] = `
@@ -4355,210 +4080,6 @@ exports[`finds all errors in example 'legacy quick_sort bodies' 2`] = `
 }
 `;
 
-exports[`finds all errors in example 'legacy switch syntax' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 35,
-        "kind": "primary",
-        "message": "replace "switch"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use "match { ...; ... }" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy switch syntax' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {
-            "value": "a",
-          },
-          "type": "name",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "data": {
-                "value": 1,
-              },
-              "type": "number",
-            },
-            {
-              "children": [],
-              "data": {
-                "value": 2,
-              },
-              "type": "number",
-            },
-          ],
-          "data": {},
-          "type": "match_case",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "data": {
-                "value": 2,
-              },
-              "type": "number",
-            },
-            {
-              "children": [],
-              "data": {
-                "value": 3,
-              },
-              "type": "number",
-            },
-          ],
-          "data": {},
-          "type": "match_case",
-        },
-        {
-          "children": [
-            {
-              "children": [],
-              "data": {},
-              "type": "placeholder",
-            },
-            {
-              "children": [],
-              "data": {
-                "value": 4,
-              },
-              "type": "number",
-            },
-          ],
-          "data": {},
-          "type": "match_case",
-        },
-      ],
-      "data": {},
-      "type": "match",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy try-send alias' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 5,
-        "kind": "primary",
-        "message": "replace "?<-"",
-        "start": 2,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use "<-?" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy try-send alias' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {
-            "value": "c",
-          },
-          "type": "name",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": 123,
-          },
-          "type": "number",
-        },
-      ],
-      "data": {},
-      "type": "?<-",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
-exports[`finds all errors in example 'legacy while do body' 1`] = `
-[
-  {
-    "data": {},
-    "fileId": 0,
-    "labels": [
-      {
-        "end": 5,
-        "kind": "primary",
-        "message": "replace "do"",
-        "start": 0,
-      },
-    ],
-    "message": "legacy syntax is not supported",
-    "notes": [
-      "Use ":" instead.",
-    ],
-    "type": "INVALID_TOKEN_EXPRESSION",
-  },
-]
-`;
-
-exports[`finds all errors in example 'legacy while do body' 2`] = `
-{
-  "children": [
-    {
-      "children": [
-        {
-          "children": [],
-          "data": {
-            "value": "true",
-          },
-          "type": "name",
-        },
-        {
-          "children": [],
-          "data": {
-            "value": 123,
-          },
-          "type": "number",
-        },
-      ],
-      "data": {},
-      "type": "while",
-    },
-  ],
-  "data": {},
-  "type": "script",
-}
-`;
-
 exports[`finds all errors in example 'malformed call followed by dangling close' 1`] = `
 [
   {
@@ -4596,10 +4117,10 @@ exports[`finds all errors in example 'malformed call followed by dangling close'
     "fileId": 0,
     "labels": [
       {
-        "end": 24,
+        "end": 38,
         "kind": "primary",
         "message": "here",
-        "start": 24,
+        "start": 38,
       },
     ],
     "message": "missing operand",
@@ -4984,10 +4505,10 @@ exports[`finds all errors in example 'q + )/' 1`] = `
     "fileId": 0,
     "labels": [
       {
-        "end": 4,
+        "end": 6,
         "kind": "primary",
         "message": "here",
-        "start": 4,
+        "start": 6,
       },
     ],
     "message": "missing operand",

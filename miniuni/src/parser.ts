@@ -1303,7 +1303,7 @@ const parsePratt =
       )(src, index);
 
       if (rhs.type === NodeType.ERROR && rhs.children.length === 0) {
-        const position = indexPosition(index);
+        const position = getPosition(rhs);
         const node = infix(opGroup, lhs, implicitPlaceholder(position));
         const errorNode = error(
           SystemError.missingOperand(position).withCause(rhs.data.cause),
