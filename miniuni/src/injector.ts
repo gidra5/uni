@@ -6,6 +6,7 @@ enum Injectable {
   FileMap = 'FileMap',
   RootDir = 'RootDir',
   ASTNodeNextId = 'ASTNodeNextId',
+  TypeNextId = 'TypeNextId',
   ASTNodePrecedenceMap = 'ASTNodePrecedenceMap',
   ASTNodePositionMap = 'ASTNodePositionMap',
 }
@@ -14,6 +15,7 @@ type InjectableType = {
   [Injectable.FileMap]: FileMap;
   [Injectable.RootDir]: string;
   [Injectable.ASTNodeNextId]: number;
+  [Injectable.TypeNextId]: number;
   [Injectable.ASTNodePrecedenceMap]: Map<string, Precedence>;
   [Injectable.ASTNodePositionMap]: Map<string, Position>;
 };
@@ -39,6 +41,7 @@ const inject = <const T extends Injectable>(name: T): InjectableType[T] => {
 register(Injectable.RootDir, process.cwd());
 register(Injectable.FileMap, new FileMap());
 register(Injectable.ASTNodeNextId, 0);
+register(Injectable.TypeNextId, 0);
 register(Injectable.ASTNodePrecedenceMap, new Map());
 register(Injectable.ASTNodePositionMap, new Map());
 

@@ -49,3 +49,6 @@ https://tigerbeetle.com/blog/2023-03-28-random-fuzzy-thoughts
 https://www.reddit.com/r/Compilers/s/FPqvGxLIyU
 
 https://www.reddit.com/r/Compilers/s/3ArMl086Oe
+
+https://nob.cs.ucdavis.edu/bishop/papers/1997-sen/
+https://ink.library.smu.edu.sg/sis_research/5189/ active fuzzing
